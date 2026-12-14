@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\DispatchController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
@@ -85,6 +86,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     });
 
     Route::prefix('admin')->name('admin.')->group(function () {
+        Route::middleware('can:deliveries.dispatch')->group(function () {
+            Route::get('deliveries', [DispatchController::class, 'deliveries'])->name('deliveries.index');
+            Route::get('couriers/online', [DispatchController::class, 'couriers'])->name('couriers.online');
+            Route::post('deliveries/{delivery}/offer', [DispatchController::class, 'offer'])->whereNumber('delivery')->name('deliveries.offer');
+        });
+
         Route::post('payments/{payment}/refunds', [RefundController::class, 'store'])->middleware('throttle:payments')->whereNumber('payment')->name('payments.refunds.store');
     });
 
