@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\Courier\OnboardingController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Me\AddressController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +60,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::post('quotes', [QuoteController::class, 'store'])->middleware('throttle:quotes')->name('quotes.store');
     Route::get('quotes/{quote}', [QuoteController::class, 'show'])->name('quotes.show');
+
+    Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:orders')->name('orders.store');
 
     Route::prefix('courier')->name('courier.')->group(function () {
         Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');

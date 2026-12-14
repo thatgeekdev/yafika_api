@@ -54,6 +54,9 @@ class AppServiceProvider extends ServiceProvider
         // Cotações: o cliente pode pedir várias (mudar carrinho), mas não em rajada.
         RateLimiter::for('quotes', fn (Request $request) => Limit::perMinute(30)->by('quotes|'.$request->user()?->getAuthIdentifier()));
 
+        // Pedidos: poucos por minuto por conta.
+        RateLimiter::for('orders', fn (Request $request) => Limit::perMinute(10)->by('orders|'.$request->user()?->getAuthIdentifier()));
+
         // Envio de documentos: poucas tentativas por conta.
         RateLimiter::for('uploads', fn (Request $request) => Limit::perHour(10)->by('uploads|'.$request->user()?->getAuthIdentifier()));
     }
