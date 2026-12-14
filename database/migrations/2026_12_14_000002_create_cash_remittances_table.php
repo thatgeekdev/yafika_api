@@ -27,7 +27,7 @@ return new class extends Migration
         DB::statement('ALTER TABLE cash_remittances ADD CONSTRAINT cash_remittances_amount_check CHECK (amount_minor > 0)');
 
         DB::statement(<<<'SQL'
-            CREATE FUNCTION cash_remittances_immutable() RETURNS trigger AS $$
+            CREATE OR REPLACE FUNCTION cash_remittances_immutable() RETURNS trigger AS $$
             BEGIN
                 RAISE EXCEPTION 'Os registos de numerário não se alteram nem se apagam.';
             END;
