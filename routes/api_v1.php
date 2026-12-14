@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\Me\AddressController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -65,6 +66,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:orders')->name('orders.store');
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->whereNumber('order')->name('orders.payments.store');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
 
     Route::prefix('partner')->name('partner.')->group(function () {

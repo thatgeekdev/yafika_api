@@ -4,6 +4,7 @@ namespace App\Services\Orders;
 
 use App\Enums\OrderActor;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentAttemptStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Exceptions\ApiException;
@@ -12,6 +13,7 @@ use App\Models\Option;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
@@ -92,13 +94,16 @@ class OrderPlacementService
         $commission = $this->commission($store, $quote->items_subtotal_minor);
         $now = now();
 
+        // Numerário segue logo para a loja (paga-se na entrega); pagamento electrónico espera a confirmação.
+        $initial = $method === PaymentMethod::Cash ? OrderStatus::PendingPartner : OrderStatus::AwaitingPayment;
+
         $order = new Order;
         $order->forceFill([
             'user_id' => $user->id,
             'store_id' => $store->id,
             'delivery_quote_id' => $quote->id,
             'delivery_pricing_rule_id' => $quote->delivery_pricing_rule_id,
-            'status' => OrderStatus::PendingPartner,
+            'status' => $initial,
             'payment_status' => PaymentStatus::Pending,
             'payment_method' => $method,
             'currency' => $quote->currency,
@@ -134,10 +139,21 @@ class OrderPlacementService
             ]);
         }
 
+        if ($method === PaymentMethod::Cash) {
+            Payment::query()->create([
+                'order_id' => $order->id,
+                'method' => PaymentMethod::Cash,
+                'provider' => 'cash',
+                'amount_minor' => $order->total_minor,
+                'currency' => $order->currency,
+                'status' => PaymentAttemptStatus::Pending,
+            ]);
+        }
+
         OrderStatusHistory::query()->create([
             'order_id' => $order->id,
             'from_status' => null,
-            'to_status' => OrderStatus::PendingPartner,
+            'to_status' => $initial,
             'actor_type' => OrderActor::Customer->value,
             'actor_id' => $user->id,
             'reason' => null,
