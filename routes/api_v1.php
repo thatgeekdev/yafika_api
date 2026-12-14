@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Me\AddressController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\OrderDeliveryController;
 use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
@@ -77,6 +78,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:orders')->name('orders.store');
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::get('orders/{order}/delivery', [OrderDeliveryController::class, 'show'])->whereNumber('order')->name('orders.delivery');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->whereNumber('order')->name('orders.payments.store');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
 
