@@ -27,7 +27,7 @@ class EarningsController extends CourierController
 
         return ApiResponse::success([
             'held_minor' => $cash->held($courier),
-            'limit_minor' => config('delivery.cash_limit_minor'),
+            'limit_minor' => $cash->limit(),
             'currency' => 'MZN',
         ]);
     }

@@ -61,7 +61,7 @@ class CashController extends Controller
             'collected_minor' => $this->cash->collected($courier),
             'remitted_minor' => $this->cash->remitted($courier),
             'held_minor' => $this->cash->held($courier),
-            'limit_minor' => config('delivery.cash_limit_minor'),
+            'limit_minor' => $this->cash->limit(),
             'currency' => 'MZN',
         ];
     }

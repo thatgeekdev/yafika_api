@@ -4,12 +4,14 @@ namespace App\Services\Delivery;
 
 use App\Enums\DeliveryStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\SettingKey;
 use App\Exceptions\ApiException;
 use App\Models\CashRemittance;
 use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Admin\AuditLogger;
+use App\Services\Admin\PlatformSettings;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -18,7 +20,10 @@ use Illuminate\Support\Facades\DB;
  */
 class CashControlService
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly PlatformSettings $settings,
+    ) {}
 
     public function collected(User $courier): int
     {
@@ -51,11 +56,16 @@ class CashControlService
     /**
      * Se uma entrega em numerário de $orderTotalMinor passa o limite configurado.
      */
+    public function limit(): ?int
+    {
+        return $this->settings->int(SettingKey::CashLimitMinor);
+    }
+
     public function wouldExceedLimit(User $courier, int $orderTotalMinor): bool
     {
-        $limit = config('delivery.cash_limit_minor');
+        $limit = $this->limit();
 
-        return $limit !== null && $this->held($courier) + $orderTotalMinor > (int) $limit;
+        return $limit !== null && $this->held($courier) + $orderTotalMinor > $limit;
     }
 
     public function remit(User $operator, User $courier, int $amountMinor, ?string $note): CashRemittance

@@ -19,4 +19,5 @@ enum PermissionName: string
     case PaymentsRefund = 'payments.refund';
     case DeliveriesDispatch = 'deliveries.dispatch';
     case CashManage = 'cash.manage';
+    case SettingsManage = 'settings.manage';
 }

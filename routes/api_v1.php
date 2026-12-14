@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin\CashController;
 use App\Http\Controllers\Api\V1\Admin\DispatchController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
+use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\OtpController;
@@ -92,6 +93,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     });
 
     Route::prefix('admin')->name('admin.')->group(function () {
+        Route::middleware('can:settings.manage')->group(function () {
+            Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+            Route::put('settings/{key}', [SettingController::class, 'update'])->name('settings.update');
+            Route::get('settings/{key}/history', [SettingController::class, 'history'])->name('settings.history');
+        });
+
         Route::middleware('can:cash.manage')->group(function () {
             Route::get('couriers/{courier}/cash', [CashController::class, 'show'])->whereNumber('courier')->name('couriers.cash.show');
             Route::post('couriers/{courier}/cash-remittances', [CashController::class, 'store'])->whereNumber('courier')->name('couriers.cash.store');
