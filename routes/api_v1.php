@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Catalog\MenuController;
 use App\Http\Controllers\Api\V1\Catalog\StoreController;
+use App\Http\Controllers\Api\V1\Courier\OfferController;
 use App\Http\Controllers\Api\V1\Courier\OnboardingController;
 use App\Http\Controllers\Api\V1\Courier\PresenceController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -97,6 +98,9 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::prefix('courier')->name('courier.')->group(function () {
         Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
+        Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
+        Route::post('offers/{offer}/accept', [OfferController::class, 'accept'])->whereNumber('offer')->name('offers.accept');
+        Route::post('offers/{offer}/decline', [OfferController::class, 'decline'])->whereNumber('offer')->name('offers.decline');
         Route::get('status', [PresenceController::class, 'show'])->name('status.show');
         Route::post('status', [PresenceController::class, 'update'])->name('status.update');
         Route::post('location', [PresenceController::class, 'location'])->middleware('throttle:courier-location')->name('location');

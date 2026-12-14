@@ -19,3 +19,6 @@ Schedule::command('payments:reconcile')->everyMinute()->withoutOverlapping()->on
 
 // Posições dos entregadores: guardam-se só 30 dias (COURIER_LOCATION_RETENTION_DAYS).
 Schedule::command('couriers:prune-locations')->dailyAt('03:30')->onOneServer();
+
+// Ofertas de entrega sem resposta voltam à fila (prazo em DELIVERY_OFFER_TTL_SECONDS).
+Schedule::command('deliveries:expire-offers')->everyMinute()->withoutOverlapping()->onOneServer();
