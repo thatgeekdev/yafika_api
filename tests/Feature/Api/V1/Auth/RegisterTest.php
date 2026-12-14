@@ -116,3 +116,32 @@ it('does not let the same code create two accounts', function () {
         ->assertStatus(422)
         ->assertJsonPath('error.code', 'otp_invalid');
 });
+
+it('gives every new account the customer role', function () {
+    $code = registrationCode();
+
+    $this->postJson('/api/v1/auth/register', registrationPayload(['otp_code' => $code]))
+        ->assertCreated()
+        ->assertJsonPath('data.user.roles', ['cliente']);
+
+    $user = User::query()->where('phone', '+258841234567')->sole();
+    expect($user->getRoleNames()->all())->toBe(['cliente'])
+        ->and($user->getAllPermissions())->toBeEmpty();
+});
+
+it('ignores a role or permission sent by the client at registration', function () {
+    $code = registrationCode();
+
+    $this->postJson('/api/v1/auth/register', registrationPayload([
+        'otp_code' => $code,
+        'role' => 'admin',
+        'roles' => ['admin'],
+        'is_admin' => true,
+        'permissions' => ['users.manage_roles'],
+    ]))->assertCreated();
+
+    $user = User::query()->where('phone', '+258841234567')->sole();
+    expect($user->getRoleNames()->all())->toBe(['cliente'])
+        ->and($user->hasRole('admin'))->toBeFalse()
+        ->and($user->getAllPermissions())->toBeEmpty();
+});

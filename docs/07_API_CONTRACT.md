@@ -48,6 +48,7 @@ Regras:
   "phone": "+258841234567",
   "email": null,
   "status": "active",
+  "roles": ["cliente"],
   "phone_verified_at": "2026-12-08T09:15:00+00:00",
   "created_at": "2026-12-08T09:15:00+00:00"
 }

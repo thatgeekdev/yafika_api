@@ -15,7 +15,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(CitySeeder::class);
+        $this->call([
+            RolesAndPermissionsSeeder::class,
+            CitySeeder::class,
+        ]);
 
         if (app()->environment('local', 'staging')) {
             User::query()->firstOrCreate(

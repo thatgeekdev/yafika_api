@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * Permissões granulares. Só existem as que já têm uma acção que as usa
+ * (painel de administração e aprovação de entregadores); as outras chegam
+ * com as funcionalidades.
+ */
+enum PermissionName: string
+{
+    case UsersView = 'users.view';
+    case UsersUpdate = 'users.update';
+    case UsersSuspend = 'users.suspend';
+    case UsersManageRoles = 'users.manage_roles';
+    case CouriersApprove = 'couriers.approve';
+    case AuditLogsView = 'audit_logs.view';
+}

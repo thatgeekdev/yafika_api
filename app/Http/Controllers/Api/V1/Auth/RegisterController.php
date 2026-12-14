@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Enums\OtpPurpose;
+use App\Enums\RoleName;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
@@ -13,6 +14,7 @@ use App\Services\Auth\TokenIssuer;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role;
 
 /**
  * POST /api/v1/auth/register — creates a customer account from a verified
@@ -49,7 +51,8 @@ class RegisterController extends Controller
 
         $user->forceFill(['phone_verified_at' => now(), 'last_login_at' => now()])->save();
 
-        // Role assignment ("cliente") arrives with commit 1.2 (spatie/laravel-permission).
+        // O papel é sempre decidido aqui; nada do pedido o pode alterar.
+        $user->assignRole(Role::findOrCreate(RoleName::Cliente->value));
 
         return ApiResponse::created([
             ...$this->tokens->issue($user, $data['device_name']),
