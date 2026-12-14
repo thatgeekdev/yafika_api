@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\CashController;
 use App\Http\Controllers\Api\V1\Admin\DispatchController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
@@ -89,6 +90,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     });
 
     Route::prefix('admin')->name('admin.')->group(function () {
+        Route::middleware('can:cash.manage')->group(function () {
+            Route::get('couriers/{courier}/cash', [CashController::class, 'show'])->whereNumber('courier')->name('couriers.cash.show');
+            Route::post('couriers/{courier}/cash-remittances', [CashController::class, 'store'])->whereNumber('courier')->name('couriers.cash.store');
+            Route::post('cash-remittances/{remittance}/reverse', [CashController::class, 'reverse'])->whereNumber('remittance')->name('cash.reverse');
+        });
+
         Route::middleware('can:deliveries.dispatch')->group(function () {
             Route::get('deliveries', [DispatchController::class, 'deliveries'])->name('deliveries.index');
             Route::get('couriers/online', [DispatchController::class, 'couriers'])->name('couriers.online');
@@ -108,6 +115,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('deliveries/{delivery}/complete', [CourierDeliveryController::class, 'complete'])->middleware('throttle:delivery-code')->whereNumber('delivery')->name('deliveries.complete');
         Route::post('deliveries/{delivery}/fail', [CourierDeliveryController::class, 'fail'])->whereNumber('delivery')->name('deliveries.fail');
         Route::get('earnings', [EarningsController::class, 'show'])->name('earnings');
+        Route::get('cash', [EarningsController::class, 'cash'])->name('cash');
         Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
         Route::post('offers/{offer}/accept', [OfferController::class, 'accept'])->whereNumber('offer')->name('offers.accept');
         Route::post('offers/{offer}/decline', [OfferController::class, 'decline'])->whereNumber('offer')->name('offers.decline');

@@ -47,4 +47,10 @@ return [
 
     'code_ttl_hours' => (int) env('DELIVERY_CODE_TTL_HOURS', 12),
 
+    /*
+    | Limite de numerário que um entregador pode ter consigo sem o entregar. É um valor
+    | comercial por decidir: sem valor (null) não há limite e nenhuma oferta é travada.
+    */
+    'cash_limit_minor' => env('COURIER_CASH_LIMIT_MINOR') !== null ? (int) env('COURIER_CASH_LIMIT_MINOR') : null,
+
 ];
