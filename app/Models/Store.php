@@ -65,6 +65,22 @@ class Store extends Model
     }
 
     /**
+     * @return HasMany<StoreHour, $this>
+     */
+    public function hours(): HasMany
+    {
+        return $this->hasMany(StoreHour::class);
+    }
+
+    /**
+     * @return HasMany<StoreHourException, $this>
+     */
+    public function hourExceptions(): HasMany
+    {
+        return $this->hasMany(StoreHourException::class);
+    }
+
+    /**
      * @return HasMany<StoreMember, $this>
      */
     public function members(): HasMany
