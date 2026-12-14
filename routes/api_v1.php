@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\OtpController;
@@ -80,6 +81,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('orders/{order}/reject', [PartnerOrderController::class, 'reject'])->whereNumber('order')->name('orders.reject');
         Route::post('orders/{order}/preparing', [PartnerOrderController::class, 'preparing'])->whereNumber('order')->name('orders.preparing');
         Route::post('orders/{order}/ready', [PartnerOrderController::class, 'ready'])->whereNumber('order')->name('orders.ready');
+    });
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::post('payments/{payment}/refunds', [RefundController::class, 'store'])->middleware('throttle:payments')->whereNumber('payment')->name('payments.refunds.store');
     });
 
     Route::prefix('courier')->name('courier.')->group(function () {
