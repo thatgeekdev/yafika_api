@@ -36,3 +36,6 @@ Thumbs.db
 *.jks
 *.keystore
 auth.json
+
+# Cache da análise estática
+/storage/framework/phpstan
