@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
 use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +32,9 @@ Route::middleware('throttle:catalog')->group(function () {
     Route::get('stores/{store}', [StoreController::class, 'show'])->whereNumber('store')->name('stores.show');
     Route::get('stores/{store}/menu', [MenuController::class, 'show'])->whereNumber('store')->name('stores.menu');
 });
+
+// Fornecedores de pagamento chamam aqui sem sessão: a autenticidade verifica-se pela assinatura.
+Route::post('webhooks/payments/{provider}', PaymentWebhookController::class)->middleware('throttle:webhooks')->name('webhooks.payments');
 
 Route::prefix('auth')->name('auth.')->group(function () {
     Route::post('otp', OtpController::class)->middleware('throttle:otp')->name('otp');

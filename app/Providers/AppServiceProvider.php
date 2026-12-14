@@ -60,6 +60,9 @@ class AppServiceProvider extends ServiceProvider
         // Iniciar pagamentos: poucas tentativas por minuto e conta.
         RateLimiter::for('payments', fn (Request $request) => Limit::perMinute(10)->by('payments|'.$request->user()?->getAuthIdentifier()));
 
+        // Webhooks dos fornecedores: por IP, folgado.
+        RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(300)->by('webhooks|'.$request->ip()));
+
         // Envio de documentos: poucas tentativas por conta.
         RateLimiter::for('uploads', fn (Request $request) => Limit::perHour(10)->by('uploads|'.$request->user()?->getAuthIdentifier()));
     }
