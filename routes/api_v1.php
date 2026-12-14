@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\OtpController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\V1\Courier\OnboardingController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
 use Illuminate\Support\Facades\Route;
@@ -39,4 +40,9 @@ Route::prefix('auth')->name('auth.')->group(function () {
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('me', [MeController::class, 'show'])->name('me.show');
     Route::patch('me', [MeController::class, 'update'])->name('me.update');
+
+    Route::prefix('courier')->name('courier.')->group(function () {
+        Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
+        Route::post('onboarding', [OnboardingController::class, 'store'])->middleware('throttle:uploads')->name('onboarding.store');
+    });
 });

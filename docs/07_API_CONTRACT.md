@@ -54,6 +54,17 @@ Regras:
 }
 ```
 
+### Candidatura de entregador (implementado no commit 1.11)
+
+| Método | Rota | Objectivo |
+|---|---|---|
+| POST | `/courier/onboarding` | Enviar a candidatura (`multipart/form-data`): `vehicle_type` (`mota`, `bicicleta`, `carro`), `plate` (obrigatória, excepto bicicleta), `document_photo` e `face_photo` (JPG ou PNG, até 5 MB). Máximo 10 envios por hora por conta |
+| GET | `/courier/onboarding` | Estado da própria candidatura (`pending`, `approved`, `rejected` e motivo da rejeição); 404 se não existe |
+
+- Os documentos ficam em disco privado e **nunca** são devolvidos pela API; a resposta só diz `documents_sent: true`.
+- A candidatura não dá o papel `entregador`: este só é atribuído na aprovação pela equipa (commit 1.12). Entregador pendente ou rejeitado não recebe entregas.
+- Segunda candidatura enquanto a primeira está pendente ou aprovada: 409 `onboarding_already_submitted`. Depois de rejeitada, pode reenviar.
+
 ### Cliente e catálogo
 
 | Método | Rota proposta | Objectivo |

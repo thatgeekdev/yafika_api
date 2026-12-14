@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\RoleName;
 use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -61,6 +63,25 @@ class User extends Authenticatable
     public function isSuspended(): bool
     {
         return $this->status === UserStatus::Suspended;
+    }
+
+    /**
+     * @return HasOne<CourierProfile, $this>
+     */
+    public function courierProfile(): HasOne
+    {
+        return $this->hasOne(CourierProfile::class);
+    }
+
+    /**
+     * Só recebe entregas quem tem o papel de entregador, a candidatura aprovada
+     * e a conta activa. Um entregador pendente ou rejeitado nunca é escolhido.
+     */
+    public function canReceiveDeliveries(): bool
+    {
+        return $this->status === UserStatus::Active
+            && $this->hasRole(RoleName::Entregador->value)
+            && $this->courierProfile?->isApproved() === true;
     }
 
     /**
