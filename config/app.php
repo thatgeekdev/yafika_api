@@ -17,6 +17,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | Reported by /api/v1/health so the apps and monitoring can tell which
+    | release is running. Set by the deploy pipeline in production.
+    |
+    */
+
+    'version' => env('APP_VERSION', '0.1.0-dev'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |
