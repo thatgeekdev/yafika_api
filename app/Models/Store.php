@@ -125,6 +125,17 @@ class Store extends Model
             ->whereHas('city', fn (Builder $city) => $city->where('is_active', true));
     }
 
+    /**
+     * Lojas de que a conta é membro: a base de qualquer lista de gestão
+     * (painel do parceiro), para que ninguém liste lojas alheias.
+     *
+     * @param  Builder<Store>  $query
+     */
+    public function scopeManagedBy(Builder $query, User $user): void
+    {
+        $query->whereIn('id', StoreMember::query()->where('user_id', $user->id)->select('store_id'));
+    }
+
     public function isVisible(): bool
     {
         return $this->is_published

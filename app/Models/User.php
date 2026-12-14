@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\RoleName;
+use App\Enums\StoreMemberRole;
 use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -72,6 +73,14 @@ class User extends Authenticatable
     public function storeMemberships(): HasMany
     {
         return $this->hasMany(StoreMember::class);
+    }
+
+    /**
+     * O papel desta conta na loja, ou null se não pertence à loja.
+     */
+    public function roleInStore(Store $store): ?StoreMemberRole
+    {
+        return $this->storeMemberships()->where('store_id', $store->id)->first()?->role;
     }
 
     /**

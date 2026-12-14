@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -43,6 +44,16 @@ class Product extends Model
             'price_minor' => 'integer',
             'is_available' => 'boolean',
         ];
+    }
+
+    /**
+     * Produtos das lojas de que a conta é membro.
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeManagedBy(Builder $query, User $user): void
+    {
+        $query->whereIn('store_id', StoreMember::query()->where('user_id', $user->id)->select('store_id'));
     }
 
     /**
