@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             CitySeeder::class,
+            CategorySeeder::class,
         ]);
 
         if (app()->environment('local', 'staging')) {
