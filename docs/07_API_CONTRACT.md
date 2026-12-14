@@ -117,14 +117,29 @@ Resposta `201`: `id` (ULID), `items[]` (nome, opções, `unit_price_minor`, `lin
 
 Fórmula da tarifa (inteiros, meio arredonda para cima): distância Haversine em metros × factor de correcção, × valor por km, + taxa base, limitada ao mínimo e ao máximo. Os valores são os da regra publicada em `delivery_pricing_rules` (versionada e imutável depois de publicada); a cotação guarda a versão usada.
 
-### Pedidos
+### Pedidos do cliente (implementado nos commits 4.3 a 4.6)
 
-| Método | Rota proposta | Objectivo |
+Requerem sessão.
+
+| Método | Rota | Objectivo |
 |---|---|---|
-| POST | `/orders` | Confirmar pedido com cotação válida |
-| GET | `/orders` | Listar pedidos visíveis ao actor |
-| GET | `/orders/{order}` | Detalhe autorizado |
-| POST | `/orders/{order}/cancel` | Pedir cancelamento, sujeito a política |
+| POST | `/orders` | Confirmar pedido com uma cotação válida (10 por minuto) |
+| GET | `/orders` | Os meus pedidos, mais recentes primeiro. Filtros: `active=1` (em curso) ou `active=0` (terminados), `page`, `per_page` (máx. 50) |
+| GET | `/orders/{id}` | Detalhe com itens, três estados e linha do tempo |
+| POST | `/orders/{id}/cancel` | Cancelar, só antes de a loja aceitar; `reason` obrigatório (3–300 caracteres) |
+
+**Criar pedido.** Corpo: `quote_id`, `payment_method` (`cash`; `mpesa` responde `422 payment_method_unavailable` até existir o fornecedor) e `notes` opcional (até 300). O cabeçalho `Idempotency-Key` (8 a 80 caracteres: letras, números e `- _ . :`) é obrigatório (`400 idempotency_key_required`); a app gera uma chave por tentativa de confirmação. Repetir o mesmo pedido com a mesma chave devolve o pedido já criado (`200` com `Idempotent-Replayed: true`); a mesma chave com outro pedido responde `422 idempotency_key_reused`. Preços, totais e morada são os da cotação; a app não os envia.
+
+| Estado | `error.code` | Quando |
+|---|---|---|
+| 404 | `not_found` | Cotação de outro cliente ou inexistente; pedido de outro cliente |
+| 409 | `quote_already_used` | A cotação já gerou um pedido (com outra chave) |
+| 410 | `quote_expired` | A cotação passou os 10 minutos: pedir outra |
+| 409 | `store_paused`, `store_closed`, `store_unavailable`, `outside_zone`, `product_unavailable`, `option_unavailable` | Algo mudou desde a cotação |
+| 409 | `invalid_order_transition` | Cancelar depois de a loja aceitar, ou um pedido já terminado |
+| 422 | `reason_required` / validação | Motivo em falta |
+
+**Estados do pedido** (`status`): `awaiting_payment`, `pending_partner`, `accepted`, `rejected`, `preparing`, `ready_for_pickup`, `completed`, `cancelled`. **Estado do pagamento** (`payment_status`): `pending`, `paid`, `failed`, `expired`, `cancelled`, `partially_refunded`, `refunded`. A resposta inclui `timeline` (estado, instante, `by` = customer/partner/operator/system, motivo). A comissão e o valor do entregador são internos e nunca saem para o cliente.
 
 ### Parceiro e entregador
 

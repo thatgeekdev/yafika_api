@@ -4,6 +4,7 @@ namespace App\Services\Orders;
 
 use App\Enums\OrderActor;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Enums\RoleName;
 use App\Exceptions\ApiException;
 use App\Models\Order;
@@ -68,6 +69,12 @@ class OrderTransitionService
                 OrderStatus::Cancelled, OrderStatus::Rejected => $locked->cancelled_at = $now,
                 default => null,
             };
+
+            // Um pedido cancelado ou recusado sem nada cobrado deixa o pagamento sem efeito.
+            // Se já estava pago, o reembolso é um passo próprio (Fase 5): o estado fica como está.
+            if (in_array($to, [OrderStatus::Cancelled, OrderStatus::Rejected], true) && $locked->payment_status === PaymentStatus::Pending) {
+                $locked->payment_status = PaymentStatus::Cancelled;
+            }
 
             $locked->save();
 
