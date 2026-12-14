@@ -2,7 +2,14 @@
 
 namespace App\Providers;
 
+use App\Contracts\SmsSender;
+use App\Services\Sms\ArraySmsSender;
+use App\Services\Sms\LogSmsSender;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +18,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(SmsSender::class, function ($app): SmsSender {
+            $driver = (string) config('otp.sms_driver');
+
+            return match ($driver) {
+                'log' => new LogSmsSender($app->environment()),
+                'array' => new ArraySmsSender,
+                default => throw new InvalidArgumentException("Unknown SMS driver [{$driver}]."),
+            };
+        });
     }
 
     /**
@@ -19,6 +34,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->configureRateLimiting();
+    }
+
+    private function configureRateLimiting(): void
+    {
+        // Per-number limits live in PhoneVerificationService; this one stops a
+        // single client from spraying codes across many numbers.
+        RateLimiter::for('otp', fn (Request $request) => Limit::perMinute(
+            (int) config('otp.max_per_minute_per_ip'),
+        )->by('otp|'.$request->ip()));
     }
 }
