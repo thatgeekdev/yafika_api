@@ -91,6 +91,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::middleware('can:deliveries.dispatch')->group(function () {
             Route::get('deliveries', [DispatchController::class, 'deliveries'])->name('deliveries.index');
             Route::get('couriers/online', [DispatchController::class, 'couriers'])->name('couriers.online');
+            Route::post('deliveries/{delivery}/unlock-code', [DispatchController::class, 'unlockCode'])->whereNumber('delivery')->name('deliveries.unlock-code');
             Route::post('deliveries/{delivery}/offer', [DispatchController::class, 'offer'])->whereNumber('delivery')->name('deliveries.offer');
         });
 
@@ -103,6 +104,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('deliveries/{delivery}/arrived-store', [CourierDeliveryController::class, 'arrivedStore'])->whereNumber('delivery')->name('deliveries.arrived-store');
         Route::post('deliveries/{delivery}/picked-up', [CourierDeliveryController::class, 'pickedUp'])->whereNumber('delivery')->name('deliveries.picked-up');
         Route::post('deliveries/{delivery}/arrived-destination', [CourierDeliveryController::class, 'arrivedDestination'])->whereNumber('delivery')->name('deliveries.arrived-destination');
+        Route::post('deliveries/{delivery}/complete', [CourierDeliveryController::class, 'complete'])->middleware('throttle:delivery-code')->whereNumber('delivery')->name('deliveries.complete');
+        Route::post('deliveries/{delivery}/fail', [CourierDeliveryController::class, 'fail'])->whereNumber('delivery')->name('deliveries.fail');
         Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
         Route::post('offers/{offer}/accept', [OfferController::class, 'accept'])->whereNumber('offer')->name('offers.accept');
         Route::post('offers/{offer}/decline', [OfferController::class, 'decline'])->whereNumber('offer')->name('offers.decline');

@@ -22,3 +22,6 @@ Schedule::command('couriers:prune-locations')->dailyAt('03:30')->onOneServer();
 
 // Ofertas de entrega sem resposta voltam à fila (prazo em DELIVERY_OFFER_TTL_SECONDS).
 Schedule::command('deliveries:expire-offers')->everyMinute()->withoutOverlapping()->onOneServer();
+
+// Pedidos concluídos sem comissão no momento voltam a ser lançados quando ela existir.
+Schedule::command('ledger:post-pending')->hourly()->withoutOverlapping()->onOneServer();

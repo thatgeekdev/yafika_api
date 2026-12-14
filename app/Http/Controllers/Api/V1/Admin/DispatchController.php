@@ -12,6 +12,7 @@ use App\Models\Delivery;
 use App\Models\DeliveryOffer;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\Delivery\DeliveryCompletionService;
 use App\Services\Delivery\DispatchService;
 use App\Support\Geo;
 use Illuminate\Http\JsonResponse;
@@ -70,6 +71,16 @@ class DispatchController extends Controller
             ->all();
 
         return ApiResponse::success($rows);
+    }
+
+    public function unlockCode(Request $request, int $delivery, DeliveryCompletionService $completion): JsonResponse
+    {
+        /** @var User $operator */
+        $operator = $request->user();
+
+        $unlocked = $completion->unlockCode($operator, Delivery::query()->findOrFail($delivery));
+
+        return ApiResponse::success(['id' => $unlocked->id, 'code_locked' => false]);
     }
 
     public function offer(OfferDeliveryRequest $request, int $delivery, DispatchService $dispatch): JsonResponse

@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1\Courier;
 
+use App\Enums\DeliveryFailureReason;
+use App\Http\Requests\Courier\CompleteDeliveryRequest;
+use App\Http\Requests\Courier\FailDeliveryRequest;
 use App\Http\Responses\ApiResponse;
 use App\Models\Delivery;
 use App\Services\Delivery\CourierProgressService;
+use App\Services\Delivery\DeliveryCompletionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -13,7 +17,10 @@ use Illuminate\Http\Request;
  */
 class DeliveryController extends CourierController
 {
-    public function __construct(private readonly CourierProgressService $progress) {}
+    public function __construct(
+        private readonly CourierProgressService $progress,
+        private readonly DeliveryCompletionService $completion,
+    ) {}
 
     public function active(Request $request): JsonResponse
     {
@@ -35,6 +42,25 @@ class DeliveryController extends CourierController
     public function arrivedDestination(Request $request, int $delivery): JsonResponse
     {
         return $this->respond($this->progress->arrivedAtDestination($this->courier($request), $delivery));
+    }
+
+    public function complete(CompleteDeliveryRequest $request, int $delivery): JsonResponse
+    {
+        $done = $this->completion->complete($this->courier($request), $delivery, (string) $request->validated('code'));
+
+        return ApiResponse::success(['id' => $done->id, 'status' => $done->status->value, 'order_status' => $done->order->status->value]);
+    }
+
+    public function fail(FailDeliveryRequest $request, int $delivery): JsonResponse
+    {
+        $failed = $this->completion->fail(
+            $this->courier($request),
+            $delivery,
+            DeliveryFailureReason::from((string) $request->validated('reason')),
+            $request->validated('note'),
+        );
+
+        return ApiResponse::success(['id' => $failed->id, 'status' => $failed->status->value]);
     }
 
     private function respond(Delivery $delivery): JsonResponse

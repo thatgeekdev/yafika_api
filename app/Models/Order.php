@@ -145,6 +145,14 @@ class Order extends Model
     }
 
     /**
+     * @return HasMany<LedgerEntry, $this>
+     */
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(LedgerEntry::class);
+    }
+
+    /**
      * @return HasMany<OrderStatusHistory, $this>
      */
     public function history(): HasMany
