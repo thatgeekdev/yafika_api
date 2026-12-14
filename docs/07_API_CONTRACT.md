@@ -164,6 +164,28 @@ A loja vê o primeiro nome do cliente, nunca o telefone nem a morada (são do en
 - Reconciliação: `payments:reconcile` (a cada minuto) consulta no fornecedor pagamentos pendentes há mais de `PAYMENTS_RECONCILE_AFTER_MINUTES` minutos.
 - `POST /admin/payments/{payment}/refunds` — só administração (`payments.refund`). Exige `Idempotency-Key`. Corpo: `reason` (5–300) e `amount_minor` (opcional; omitido = o que resta). Erros: `refund_exceeds_paid` (422, com `remaining_minor`), `manual_refund_required` (numerário), `payment_not_refundable`, `provider_refund_failed` (502), `idempotency_key_reused`. Reembolso total anula também o lançamento do razão por lançamentos compensatórios.
 
+### Entregas e despacho (implementado nos commits 5.9 e 6.1 a 6.9, 6.11)
+
+A entrega nasce quando a loja aceita o pedido (estado `unassigned`) e acaba cancelada se o pedido for cancelado. Estados: `unassigned → offered → assigned → at_store → picked_up → at_destination → delivered | failed`; uma oferta recusada ou expirada devolve a entrega a `unassigned`. Passos fora de ordem: `409 invalid_delivery_transition`. Os endpoints `/courier/*` exigem entregador aprovado (`403 courier_not_approved`).
+
+**Entregador**
+- `GET/POST /courier/status` — `{ "online": true|false }`. Ficar offline com uma entrega em curso: `409 delivery_in_progress`.
+- `POST /courier/location` — `{ latitude, longitude }`, só online (`409 courier_offline`) e dentro de Moçambique (`422 invalid_location`); 12 por minuto. O histórico apaga-se aos 30 dias (`couriers:prune-locations`).
+- `GET /courier/offers`, `POST /courier/offers/{id}/accept`, `POST /courier/offers/{id}/decline` — a oferta mostra loja, bairro de destino, ganho e numerário a cobrar; nunca a morada exacta nem o telefone do cliente. Erros: `offer_expired`, `offer_no_longer_available`, `courier_offline`, `courier_busy` (todos 409). Ofertas sem resposta expiram em `DELIVERY_OFFER_TTL_SECONDS` (60) e a entrega volta à fila (`deliveries:expire-offers`).
+- `GET /courier/deliveries/active` (ou `data: null`), `POST /courier/deliveries/{id}/arrived-store | picked-up | arrived-destination`. Levantar só com o pedido `ready_for_pickup` (`409 order_not_ready`). O telefone do cliente só aparece com a entrega em curso. O código nunca é devolvido ao entregador.
+- `POST /courier/deliveries/{id}/complete` — `{ "code": "1234" }`. Código errado: `422 code_invalid` com `attempts_left`; à 5.ª tentativa `423 code_locked` até o operador desbloquear. Ao concluir: pedido `completed`, numerário marcado como pago e lançamento no razão (se ainda não houver comissão, o lançamento fica pendente e `ledger:post-pending` repete-o).
+- `POST /courier/deliveries/{id}/fail` — `{ reason: customer_absent|wrong_address|customer_refused|other, note }` (nota obrigatória em `other`). O pedido não muda: o operador decide.
+- `GET /courier/earnings?days=14` — ganhos por dia, de hoje e da semana (hora de Maputo), lidos do razão. `GET /courier/cash` — numerário em posse e limite.
+
+**Cliente**
+- `GET /orders/{order}/delivery` — estado, e enquanto a entrega está em curso: entregador (nome, telefone, veículo, matrícula), última posição (se tiver menos de 10 minutos) e o código de confirmação que o cliente diz ao entregador. Depois de terminada, nada disto é devolvido.
+
+**Operação** (permissão `deliveries.dispatch`, operador e administração)
+- `GET /admin/deliveries` (por atribuir ou com oferta, com loja, destino e tempo de espera), `GET /admin/couriers/online[?delivery_id=]` (posição, livre ou ocupado, distância à loja), `POST /admin/deliveries/{id}/offer` (`{ courier_id }`; `422 courier_not_available`, `409 delivery_not_unassigned`, `422 cash_limit_reached`), `POST /admin/deliveries/{id}/unlock-code`.
+
+**Numerário** (permissão `cash.manage`)
+- `GET /admin/couriers/{id}/cash`, `POST /admin/couriers/{id}/cash-remittances` (`{ amount_minor, note }`; `422 remittance_exceeds_cash`), `POST /admin/cash-remittances/{id}/reverse` (`{ reason }`). Os registos não se alteram: corrigem-se com uma reversão. O limite `COURIER_CASH_LIMIT_MINOR` está vazio até a Yafika o decidir.
+
 ### Entregador (proposto)
 
 | Método | Rota proposta | Objectivo |
