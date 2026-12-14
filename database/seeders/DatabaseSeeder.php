@@ -11,15 +11,17 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Reference data runs everywhere; demo accounts only outside production.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(CitySeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (app()->environment('local', 'staging')) {
+            User::query()->firstOrCreate(
+                ['phone' => '+258840000001'],
+                ['name' => 'Cliente de Teste', 'password' => 'password', 'phone_verified_at' => now()],
+            );
+        }
     }
 }
