@@ -141,14 +141,25 @@ Requerem sessão.
 
 **Estados do pedido** (`status`): `awaiting_payment`, `pending_partner`, `accepted`, `rejected`, `preparing`, `ready_for_pickup`, `completed`, `cancelled`. **Estado do pagamento** (`payment_status`): `pending`, `paid`, `failed`, `expired`, `cancelled`, `partially_refunded`, `refunded`. A resposta inclui `timeline` (estado, instante, `by` = customer/partner/operator/system, motivo). A comissão e o valor do entregador são internos e nunca saem para o cliente.
 
-### Parceiro e entregador
+### Parceiro (implementado nos commits 4.7 e 4.8, parte de API)
+
+A fila de pedidos da loja. Requer sessão de uma conta que seja membro da loja; pedidos de outras lojas respondem `404`. Um parceiro suspenso vê os pedidos mas as acções respondem `403`. A página `/parceiro` (Filament) que consome estas rotas fica para quando o painel estiver instalado.
+
+| Método | Rota | Objectivo |
+|---|---|---|
+| GET | `/partner/orders` | Fila: por omissão pedidos em curso, os mais antigos primeiro. Filtros `store_id`, `status[]`, `page`, `per_page`. `meta.pending_count` = pedidos à espera de resposta (para o alerta) |
+| GET | `/partner/orders/{id}` | Detalhe: itens com opções, notas, valores, o que cabe à loja e linha do tempo com quem mudou e quando |
+| POST | `/partner/orders/{id}/accept` | Aceitar, com `estimated_prep_minutes` (1–240) |
+| POST | `/partner/orders/{id}/reject` | Recusar, com `reason` |
+| POST | `/partner/orders/{id}/preparing` | Pôr em preparação |
+| POST | `/partner/orders/{id}/ready` | Marcar pronto para recolha |
+
+A loja vê o primeiro nome do cliente, nunca o telefone nem a morada (são do entregador). Passos fora de ordem respondem `409 invalid_order_transition`.
+
+### Entregador (proposto)
 
 | Método | Rota proposta | Objectivo |
 |---|---|---|
-| GET | `/partner/orders` | Pedidos do parceiro autenticado |
-| POST | `/partner/orders/{order}/accept` | Aceitar |
-| POST | `/partner/orders/{order}/reject` | Rejeitar, com motivo permitido |
-| POST | `/partner/orders/{order}/ready` | Marcar pronto |
 | GET | `/driver/deliveries` | Tarefas do entregador autenticado |
 | POST | `/driver/deliveries/{delivery}/accept` | Aceitar atribuição/oferta |
 | POST | `/driver/deliveries/{delivery}/pickup` | Confirmar recolha |

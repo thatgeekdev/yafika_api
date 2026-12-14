@@ -7,6 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use Carbon\CarbonInterface;
 use Database\Factories\OrderFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -72,6 +73,16 @@ class Order extends Model
             'completed_at' => 'immutable_datetime',
             'cancelled_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * Pedidos das lojas de que a conta é membro: a base de qualquer lista do parceiro.
+     *
+     * @param  Builder<Order>  $query
+     */
+    public function scopeManagedBy(Builder $query, User $user): void
+    {
+        $query->whereIn('store_id', StoreMember::query()->where('user_id', $user->id)->select('store_id'));
     }
 
     /**
