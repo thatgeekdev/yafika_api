@@ -26,13 +26,17 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('password/reset', ResetPasswordController::class)->name('password.reset');
     });
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('logout', [LogoutController::class, 'current'])->name('logout');
         Route::post('logout-all', [LogoutController::class, 'all'])->name('logout-all');
     });
 });
 
-Route::middleware('auth:sanctum')->group(function () {
+/*
+| Everything below needs a valid token from an account that is not suspended.
+| tests/Feature/Security/RouteProtectionTest.php fails if a new route forgets it.
+*/
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('me', [MeController::class, 'show'])->name('me.show');
     Route::patch('me', [MeController::class, 'update'])->name('me.update');
 });
