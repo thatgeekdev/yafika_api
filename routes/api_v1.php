@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Catalog\MenuController;
 use App\Http\Controllers\Api\V1\Catalog\StoreController;
+use App\Http\Controllers\Api\V1\Courier\DeliveryController as CourierDeliveryController;
 use App\Http\Controllers\Api\V1\Courier\OfferController;
 use App\Http\Controllers\Api\V1\Courier\OnboardingController;
 use App\Http\Controllers\Api\V1\Courier\PresenceController;
@@ -98,6 +99,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::prefix('courier')->name('courier.')->group(function () {
         Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
+        Route::get('deliveries/active', [CourierDeliveryController::class, 'active'])->name('deliveries.active');
+        Route::post('deliveries/{delivery}/arrived-store', [CourierDeliveryController::class, 'arrivedStore'])->whereNumber('delivery')->name('deliveries.arrived-store');
+        Route::post('deliveries/{delivery}/picked-up', [CourierDeliveryController::class, 'pickedUp'])->whereNumber('delivery')->name('deliveries.picked-up');
+        Route::post('deliveries/{delivery}/arrived-destination', [CourierDeliveryController::class, 'arrivedDestination'])->whereNumber('delivery')->name('deliveries.arrived-destination');
         Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
         Route::post('offers/{offer}/accept', [OfferController::class, 'accept'])->whereNumber('offer')->name('offers.accept');
         Route::post('offers/{offer}/decline', [OfferController::class, 'decline'])->whereNumber('offer')->name('offers.decline');
