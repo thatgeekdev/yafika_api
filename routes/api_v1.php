@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\OtpController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\V1\Catalog\MenuController;
+use App\Http\Controllers\Api\V1\Catalog\StoreController;
 use App\Http\Controllers\Api\V1\Courier\OnboardingController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -17,6 +19,13 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('health', HealthController::class)->name('health');
+
+// Catálogo público: qualquer pessoa vê lojas e menus antes de criar conta.
+Route::middleware('throttle:catalog')->group(function () {
+    Route::get('stores', [StoreController::class, 'index'])->name('stores.index');
+    Route::get('stores/{store}', [StoreController::class, 'show'])->whereNumber('store')->name('stores.show');
+    Route::get('stores/{store}/menu', [MenuController::class, 'show'])->whereNumber('store')->name('stores.menu');
+});
 
 Route::prefix('auth')->name('auth.')->group(function () {
     Route::post('otp', OtpController::class)->middleware('throttle:otp')->name('otp');

@@ -14,6 +14,9 @@ const PUBLIC_API_ROUTES = [
     'api.v1.auth.register',
     'api.v1.auth.login',
     'api.v1.auth.password.reset',
+    'api.v1.stores.index',
+    'api.v1.stores.show',
+    'api.v1.stores.menu',
 ];
 
 /**

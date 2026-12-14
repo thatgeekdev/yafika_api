@@ -65,15 +65,26 @@ Regras:
 - A candidatura não dá o papel `entregador`: este só é atribuído na aprovação pela equipa (commit 1.12). Entregador pendente ou rejeitado não recebe entregas.
 - Segunda candidatura enquanto a primeira está pendente ou aprovada: 409 `onboarding_already_submitted`. Depois de rejeitada, pode reenviar.
 
-### Cliente e catálogo
+### Lojas e menus (implementado no commit 2.7)
+
+Públicos (sem sessão), com limite de 120 pedidos por minuto por IP.
+
+| Método | Rota | Objectivo |
+|---|---|---|
+| GET | `/stores` | Lojas visíveis. Filtros: `category` (slug), `q` (nome), `open_now` (1 = abertas agora no fuso da cidade), `page`, `per_page` (máx. 50). `meta`: `page`, `per_page`, `total` |
+| GET | `/stores/{id}` | Uma loja, com categorias e horário semanal |
+| GET | `/stores/{id}/menu` | Secções, produtos, grupos de opções e opções |
+
+- Só aparecem lojas **publicadas**, de parceiro **activo** e cidade **activa**. Qualquer outra responde 404 `not_found`, sem dizer porquê.
+- A loja traz `is_open` (pelo horário), `is_paused` e `accepting_orders` (aberta e não pausada). Nunca traz dados do parceiro (comissão, NUIT) nem dos membros.
+- No menu, produtos esgotados continuam com `is_available: false`; os apagados não aparecem. Produtos sem secção vêm primeiro, numa secção com `id` e `name` nulos.
+- Preços em centavos inteiros (`price_minor`) com `currency`. O preço do menu é **indicativo**: o oficial é recalculado pelo servidor ao criar o pedido.
+
+### Outros recursos do cliente (propostos)
 
 | Método | Rota proposta | Objectivo |
 |---|---|---|
-| GET | `/partners` | Descobrir parceiros publicados/activos |
-| GET | `/partners/{partner}` | Detalhes públicos |
-| GET | `/categories` | Categorias |
-| GET | `/products` | Produtos/serviços filtrados |
-| GET | `/products/{product}` | Detalhe de item |
+| GET | `/categories` | Categorias globais |
 | GET/POST/PUT/DELETE | `/addresses` | Endereços do utilizador autenticado |
 
 ### Cotação e pedidos
