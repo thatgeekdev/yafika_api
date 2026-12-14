@@ -65,35 +65,46 @@
 
 Rotas administrativas para aprovações, atribuição, consulta de pagamentos, reembolsos, relatórios e liquidações devem ser desenhadas após definir permissões, segregação de funções e processos financeiros. Não expor rotas administrativas genéricas sem policies.
 
-## 3. Formato de sucesso — exemplo
+## 3. Formato de sucesso (implementado no commit 0.6)
 
 ```json
 {
-  "data": {
-    "id": "public-id",
-    "status": "pending_partner"
-  },
-  "meta": {
-    "request_id": "trace-id"
+  "data": { "id": "...", "status": "awaiting_store" },
+  "meta": { "page": 1, "per_page": 20, "total": 57 }
+}
+```
+
+`meta` só aparece quando existe (paginação, totais). O identificador de correlação vai sempre no cabeçalho `X-Request-Id`. Código: `App\Http\Responses\ApiResponse`.
+
+## 4. Formato de erro (implementado no commit 0.6)
+
+```json
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "Os dados enviados não são válidos.",
+    "details": { "fields": { "address_id": ["O endereço seleccionado não está disponível."] } },
+    "request_id": "9b1c2d3e-..."
   }
 }
 ```
 
-O formato exacto deve harmonizar-se com a API existente e com os parsers Flutter.
+- `code` é estável e é o que a app usa para decidir o que fazer; `message` pode ser mostrada ao utilizador.
+- `details` é sempre um objecto (vazio quando não há detalhes).
+- Erros inesperados (500) nunca mostram mensagem, classe ou ficheiro, excepto com `APP_DEBUG=true` em desenvolvimento.
+- Erros de regra de negócio usam `App\Exceptions\ApiException` com o seu próprio `code` e estado HTTP.
 
-## 4. Formato de erro — exemplo
-
-```json
-{
-  "message": "Os dados submetidos são inválidos.",
-  "errors": {
-    "address_id": ["O endereço seleccionado não está disponível."]
-  },
-  "meta": {
-    "request_id": "trace-id"
-  }
-}
-```
+| HTTP | `code` | Quando |
+| --- | --- | --- |
+| 401 | `unauthenticated` | Sem token ou token inválido/expirado |
+| 403 | `forbidden` | Autenticado mas sem permissão |
+| 404 | `not_found` | Recurso inexistente ou não visível para o utilizador |
+| 405 | `method_not_allowed` | Método HTTP errado |
+| 409 | `conflict` ou código de negócio | Conflito de estado ou idempotência |
+| 422 | `validation_failed` | Dados inválidos; campos em `details.fields` |
+| 429 | `too_many_requests` | Limite de pedidos; cabeçalho `Retry-After` |
+| 500 | `server_error` | Falha interna |
+| 503 | `service_unavailable` | Manutenção ou dependência indisponível |
 
 Não revelar se uma conta existe em fluxos de autenticação/recuperação quando isso facilitar enumeração.
 

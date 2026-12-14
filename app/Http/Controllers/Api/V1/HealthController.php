@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -18,18 +19,16 @@ class HealthController extends Controller
     {
         $databaseOk = $this->databaseIsReachable();
 
-        return response()->json([
-            'data' => [
-                'status' => $databaseOk ? 'ok' : 'degraded',
-                'app' => config('app.name'),
-                'version' => config('app.version'),
-                'environment' => app()->environment(),
-                'checks' => [
-                    'database' => $databaseOk ? 'ok' : 'unavailable',
-                ],
-                'time' => now()->toIso8601String(),
+        return ApiResponse::success([
+            'status' => $databaseOk ? 'ok' : 'degraded',
+            'app' => config('app.name'),
+            'version' => config('app.version'),
+            'environment' => app()->environment(),
+            'checks' => [
+                'database' => $databaseOk ? 'ok' : 'unavailable',
             ],
-        ], $databaseOk ? 200 : 503);
+            'time' => now()->toIso8601String(),
+        ], status: $databaseOk ? 200 : 503);
     }
 
     private function databaseIsReachable(): bool
