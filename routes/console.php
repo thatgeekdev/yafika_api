@@ -1,8 +1,12 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+|--------------------------------------------------------------------------
+| Scheduled tasks (run with `php artisan schedule:work` locally)
+|--------------------------------------------------------------------------
+*/
+
+// Expired API tokens are useless; keep the table small.
+Schedule::command('sanctum:prune-expired --hours=24')->daily();

@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Auth\LoginController;
+use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\OtpController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\MeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,5 +21,16 @@ Route::prefix('auth')->name('auth.')->group(function () {
 
     Route::middleware('throttle:auth')->group(function () {
         Route::post('register', RegisterController::class)->name('register');
+        Route::post('login', LoginController::class)->name('login');
     });
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('logout', [LogoutController::class, 'current'])->name('logout');
+        Route::post('logout-all', [LogoutController::class, 'all'])->name('logout-all');
+    });
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('me', [MeController::class, 'show'])->name('me.show');
+    Route::patch('me', [MeController::class, 'update'])->name('me.update');
 });
