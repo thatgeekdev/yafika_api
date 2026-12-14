@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Carbon\CarbonInterface;
+use Database\Factories\DeliveryQuoteFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -31,6 +33,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class DeliveryQuote extends Model
 {
+    /** @use HasFactory<DeliveryQuoteFactory> */
+    use HasFactory;
+
     use HasUlids;
 
     /** @var list<string> */
