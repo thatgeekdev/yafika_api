@@ -10,6 +10,7 @@ use App\Exceptions\ApiException;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\User;
+use App\Services\Delivery\DeliveryService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,7 +20,10 @@ use Illuminate\Support\Facades\DB;
  */
 class OrderTransitionService
 {
-    public function __construct(private readonly OrderStateMachine $machine) {}
+    public function __construct(
+        private readonly OrderStateMachine $machine,
+        private readonly DeliveryService $deliveries,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $attributes  Campos extra do pedido (por exemplo estimated_prep_minutes)
@@ -77,6 +81,13 @@ class OrderTransitionService
             }
 
             $locked->save();
+
+            // A loja aceitou: nasce a entrega. Pedido cancelado: a entrega acaba também.
+            if ($to === OrderStatus::Accepted) {
+                $this->deliveries->createForOrder($locked);
+            } elseif ($to === OrderStatus::Cancelled) {
+                $this->deliveries->cancelForOrder($locked);
+            }
 
             OrderStatusHistory::query()->create([
                 'order_id' => $locked->id,
