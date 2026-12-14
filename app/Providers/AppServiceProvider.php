@@ -64,6 +64,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(300)->by('webhooks|'.$request->ip()));
 
         // Envio de documentos: poucas tentativas por conta.
+        // O entregador envia a posição a cada 30 s; 12 por minuto dá folga.
+        RateLimiter::for('courier-location', fn (Request $request) => Limit::perMinute(12)->by('courier-location|'.$request->user()?->getAuthIdentifier()));
+
         RateLimiter::for('uploads', fn (Request $request) => Limit::perHour(10)->by('uploads|'.$request->user()?->getAuthIdentifier()));
     }
 }

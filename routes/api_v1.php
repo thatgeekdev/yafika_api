@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Catalog\MenuController;
 use App\Http\Controllers\Api\V1\Catalog\StoreController;
 use App\Http\Controllers\Api\V1\Courier\OnboardingController;
+use App\Http\Controllers\Api\V1\Courier\PresenceController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Me\AddressController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -89,6 +90,9 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::prefix('courier')->name('courier.')->group(function () {
         Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
+        Route::get('status', [PresenceController::class, 'show'])->name('status.show');
+        Route::post('status', [PresenceController::class, 'update'])->name('status.update');
+        Route::post('location', [PresenceController::class, 'location'])->middleware('throttle:courier-location')->name('location');
         Route::post('onboarding', [OnboardingController::class, 'store'])->middleware('throttle:uploads')->name('onboarding.store');
     });
 });
