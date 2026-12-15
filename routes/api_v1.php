@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\CashController;
 use App\Http\Controllers\Api\V1\Admin\DispatchController;
+use App\Http\Controllers\Api\V1\Admin\IndicatorController;
 use App\Http\Controllers\Api\V1\Admin\InterventionController;
 use App\Http\Controllers\Api\V1\Admin\OrderMonitorController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderDeliveryController;
 use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
+use App\Http\Controllers\Api\V1\Partner\ReportController as PartnerReportController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\QuoteController;
@@ -93,6 +95,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('orders/{order}/reject', [PartnerOrderController::class, 'reject'])->whereNumber('order')->name('orders.reject');
         Route::post('orders/{order}/preparing', [PartnerOrderController::class, 'preparing'])->whereNumber('order')->name('orders.preparing');
         Route::post('orders/{order}/ready', [PartnerOrderController::class, 'ready'])->whereNumber('order')->name('orders.ready');
+        Route::get('reports/sales', [PartnerReportController::class, 'sales'])->name('reports.sales');
+        Route::get('reports/statement', [PartnerReportController::class, 'statement'])->name('reports.statement');
     });
 
     Route::prefix('admin')->name('admin.')->group(function () {
@@ -100,6 +104,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::get('orders', [OrderMonitorController::class, 'index'])->name('orders.index');
             Route::get('orders/{order}', [OrderMonitorController::class, 'show'])->whereNumber('order')->name('orders.show');
         });
+
+        Route::get('indicators', [IndicatorController::class, 'index'])->middleware('can:orders.monitor')->name('indicators');
 
         Route::middleware('can:orders.intervene')->group(function () {
             Route::post('orders/{order}/cancel', [InterventionController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
