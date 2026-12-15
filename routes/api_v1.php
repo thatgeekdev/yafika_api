@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\CashController;
 use App\Http\Controllers\Api\V1\Admin\DispatchController;
+use App\Http\Controllers\Api\V1\Admin\InterventionController;
 use App\Http\Controllers\Api\V1\Admin\OrderMonitorController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
@@ -97,6 +98,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::middleware('can:orders.monitor')->group(function () {
             Route::get('orders', [OrderMonitorController::class, 'index'])->name('orders.index');
             Route::get('orders/{order}', [OrderMonitorController::class, 'show'])->whereNumber('order')->name('orders.show');
+        });
+
+        Route::middleware('can:orders.intervene')->group(function () {
+            Route::post('orders/{order}/cancel', [InterventionController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+            Route::post('deliveries/{delivery}/reassign', [InterventionController::class, 'reassign'])->whereNumber('delivery')->name('deliveries.reassign');
+            Route::post('deliveries/{delivery}/mark-failed', [InterventionController::class, 'markFailed'])->whereNumber('delivery')->name('deliveries.mark-failed');
         });
 
         Route::middleware('can:settings.manage')->group(function () {
