@@ -148,4 +148,10 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    | Palavra-passe das contas de demonstração (DemoOperationsSeeder, só local/staging).
+    */
+
+    'demo_password' => env('DEMO_PASSWORD', 'Teste12345'),
+
 ];
