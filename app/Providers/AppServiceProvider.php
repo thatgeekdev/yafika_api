@@ -9,6 +9,7 @@ use App\Services\Notifications\LogPushSender;
 use App\Services\Sms\ArraySmsSender;
 use App\Services\Sms\LogSmsSender;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -47,6 +48,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Uma consulta escondida num ciclo falha fora de produção, em vez de abrandar a app mais tarde.
+        Model::preventLazyLoading(! $this->app->isProduction());
+
         $this->configureRateLimiting();
     }
 
