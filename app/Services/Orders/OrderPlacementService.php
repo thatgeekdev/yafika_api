@@ -2,6 +2,7 @@
 
 namespace App\Services\Orders;
 
+use App\Enums\NotificationType;
 use App\Enums\OrderActor;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentAttemptStatus;
@@ -18,6 +19,7 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\Delivery\ServiceAreaChecker;
+use App\Services\Notifications\NotificationService;
 use App\Services\Stores\StoreAvailability;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +39,7 @@ class OrderPlacementService
     public function __construct(
         private readonly StoreAvailability $availability,
         private readonly ServiceAreaChecker $area,
+        private readonly NotificationService $notifications,
     ) {}
 
     public function place(User $user, string $idempotencyKey, string $quoteId, PaymentMethod $method, ?string $notes): PlacedOrder
@@ -159,6 +162,11 @@ class OrderPlacementService
             'reason' => null,
             'created_at' => $now,
         ]);
+
+        // Numerário chega logo à loja; o electrónico só depois de pago.
+        if ($initial === OrderStatus::PendingPartner) {
+            $this->notifications->notifyStore($store->id, NotificationType::StoreNewOrder, ['number' => $order->number], ['order_id' => $order->id]);
+        }
 
         return new PlacedOrder($order->refresh(), false);
     }

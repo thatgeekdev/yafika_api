@@ -4,11 +4,13 @@ namespace App\Services\Delivery;
 
 use App\Enums\DeliveryFailureReason;
 use App\Enums\DeliveryStatus;
+use App\Enums\NotificationType;
 use App\Enums\OfferStatus;
 use App\Exceptions\ApiException;
 use App\Models\Delivery;
 use App\Models\DeliveryOffer;
 use App\Models\Order;
+use App\Services\Notifications\NotificationService;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
@@ -18,7 +20,10 @@ use Illuminate\Support\Facades\DB;
  */
 class DeliveryService
 {
-    public function __construct(private readonly DeliveryStateMachine $machine) {}
+    public function __construct(
+        private readonly DeliveryStateMachine $machine,
+        private readonly NotificationService $notifications,
+    ) {}
 
     /**
      * Cria a entrega quando a loja aceita o pedido. Chamar duas vezes devolve a mesma.
@@ -115,6 +120,12 @@ class DeliveryService
         }
 
         $locked->save();
+
+        // O cliente sabe quando o pedido sai da loja.
+        if ($to === DeliveryStatus::PickedUp) {
+            $order = $locked->order;
+            $this->notifications->notifyUser($order->user_id, NotificationType::OrderPickedUp, ['number' => $order->number], ['order_id' => $order->id]);
+        }
 
         // Uma oferta pendente não sobrevive a uma entrega cancelada.
         if ($to === DeliveryStatus::Cancelled) {

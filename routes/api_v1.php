@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Admin\DispatchController;
 use App\Http\Controllers\Api\V1\Admin\IndicatorController;
 use App\Http\Controllers\Api\V1\Admin\InterventionController;
 use App\Http\Controllers\Api\V1\Admin\OrderMonitorController;
+use App\Http\Controllers\Api\V1\Admin\RatingController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\SettlementController;
@@ -23,10 +24,13 @@ use App\Http\Controllers\Api\V1\Courier\OnboardingController;
 use App\Http\Controllers\Api\V1\Courier\PresenceController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Me\AddressController;
+use App\Http\Controllers\Api\V1\Me\DeviceController;
+use App\Http\Controllers\Api\V1\Me\NotificationController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderDeliveryController;
 use App\Http\Controllers\Api\V1\OrderIssueController;
+use App\Http\Controllers\Api\V1\OrderRatingController;
 use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
 use App\Http\Controllers\Api\V1\Partner\ReportController as PartnerReportController;
 use App\Http\Controllers\Api\V1\PaymentController;
@@ -75,6 +79,11 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('me', [MeController::class, 'show'])->name('me.show');
     Route::patch('me', [MeController::class, 'update'])->name('me.update');
 
+    Route::post('me/devices', [DeviceController::class, 'store'])->name('me.devices.store');
+    Route::delete('me/devices', [DeviceController::class, 'destroy'])->name('me.devices.destroy');
+    Route::get('me/notifications', [NotificationController::class, 'index'])->name('me.notifications.index');
+    Route::post('me/notifications/read-all', [NotificationController::class, 'readAll'])->name('me.notifications.read-all');
+    Route::post('me/notifications/{notification}/read', [NotificationController::class, 'read'])->name('me.notifications.read');
     Route::apiResource('me/addresses', AddressController::class)
         ->parameters(['addresses' => 'address'])
         ->whereNumber('address')
@@ -89,6 +98,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('orders/{order}/delivery', [OrderDeliveryController::class, 'show'])->whereNumber('order')->name('orders.delivery');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->whereNumber('order')->name('orders.payments.store');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+    Route::get('orders/{order}/rating', [OrderRatingController::class, 'show'])->whereNumber('order')->name('orders.rating.show');
+    Route::post('orders/{order}/rating', [OrderRatingController::class, 'store'])->middleware('throttle:10,1')->whereNumber('order')->name('orders.rating.store');
     Route::get('orders/{order}/issues', [OrderIssueController::class, 'index'])->whereNumber('order')->name('orders.issues.index');
     Route::post('orders/{order}/issues', [OrderIssueController::class, 'store'])->middleware('throttle:10,1')->whereNumber('order')->name('orders.issues.store');
 
@@ -122,6 +133,11 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::get('tickets/{ticket}', [TicketController::class, 'show'])->whereNumber('ticket')->name('tickets.show');
             Route::post('tickets/{ticket}/notes', [TicketController::class, 'note'])->whereNumber('ticket')->name('tickets.note');
             Route::put('tickets/{ticket}/status', [TicketController::class, 'status'])->whereNumber('ticket')->name('tickets.status');
+        });
+
+        Route::middleware('can:ratings.moderate')->group(function () {
+            Route::get('ratings', [RatingController::class, 'index'])->name('ratings.index');
+            Route::post('ratings/{rating}/hide-comment', [RatingController::class, 'hide'])->whereNumber('rating')->name('ratings.hide');
         });
 
         Route::middleware('can:settlements.manage')->group(function () {
