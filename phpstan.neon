@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    # Start at level 6 and raise it as the codebase stabilises.
+    level: 6
+    paths:
+        - app
+        - config
+        - database
+        - routes
+        - bootstrap/app.php
+    tmpDir: storage/framework/phpstan
