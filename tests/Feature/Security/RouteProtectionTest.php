@@ -17,6 +17,7 @@ const PUBLIC_API_ROUTES = [
     'api.v1.stores.index',
     'api.v1.stores.show',
     'api.v1.stores.menu',
+    'api.v1.webhooks.payments',
 ];
 
 /**

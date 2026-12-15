@@ -156,6 +156,14 @@ A fila de pedidos da loja. Requer sessão de uma conta que seja membro da loja; 
 
 A loja vê o primeiro nome do cliente, nunca o telefone nem a morada (são do entregador). Passos fora de ordem respondem `409 invalid_order_transition`.
 
+### Pagamentos (implementado nos commits 5.1 a 5.8)
+
+- `POST /orders/{order}/payments` — inicia o pagamento electrónico. Exige `Idempotency-Key`. Corpo: `phone` (opcional se a conta já tem telefone). Resposta 201 com `status` (`pending`); repetir com a mesma chave devolve 200 e `Idempotent-Replayed: true`. Erros: `payment_in_progress`, `payment_already_paid`, `payment_not_required` (numerário), `order_not_payable`, `payer_phone_required`, `idempotency_key_reused`, `provider_unavailable` (502). Método sem fornecedor configurado: 422 `payment_method_unavailable` ao criar o pedido.
+- `GET /orders/{order}` inclui `payment` com o último pagamento. O estado final vem **do fornecedor** (callback ou reconciliação), nunca da app.
+- `POST /webhooks/payments/{provider}` — público, para o fornecedor. Assinatura inválida: 401 sem guardar nada; evento repetido: 200 com `duplicate: true`; referência desconhecida fica guardada para análise.
+- Reconciliação: `payments:reconcile` (a cada minuto) consulta no fornecedor pagamentos pendentes há mais de `PAYMENTS_RECONCILE_AFTER_MINUTES` minutos.
+- `POST /admin/payments/{payment}/refunds` — só administração (`payments.refund`). Exige `Idempotency-Key`. Corpo: `reason` (5–300) e `amount_minor` (opcional; omitido = o que resta). Erros: `refund_exceeds_paid` (422, com `remaining_minor`), `manual_refund_required` (numerário), `payment_not_refundable`, `provider_refund_failed` (502), `idempotency_key_reused`. Reembolso total anula também o lançamento do razão por lançamentos compensatórios.
+
 ### Entregador (proposto)
 
 | Método | Rota proposta | Objectivo |

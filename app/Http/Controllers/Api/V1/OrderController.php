@@ -15,6 +15,7 @@ use App\Models\Order;
 use App\Models\User;
 use App\Services\Orders\OrderPlacementService;
 use App\Services\Orders\OrderTransitionService;
+use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class OrderController extends Controller
 {
-    public function store(PlaceOrderRequest $request, OrderPlacementService $orders): JsonResponse
+    public function store(PlaceOrderRequest $request, OrderPlacementService $orders, PaymentGatewayManager $gateways): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -37,14 +38,14 @@ class OrderController extends Controller
         $key = $request->idempotencyKey();
         $method = PaymentMethod::from($request->validated('payment_method'));
 
-        // O pagamento electrónico chega com o fornecedor escolhido (Fase 5).
-        if ($method !== PaymentMethod::Cash) {
+        // Um método sem fornecedor configurado está indisponível (o M-Pesa real ainda não foi escolhido).
+        if (! $gateways->supports($method)) {
             throw new ApiException('payment_method_unavailable', 'Este método de pagamento ainda não está disponível.', 422);
         }
 
         $placed = $orders->place($user, $key, (string) $request->validated('quote_id'), $method, $request->validated('notes'));
 
-        $order = $placed->order->load(['store', 'items', 'history']);
+        $order = $placed->order->load(['store', 'items', 'history', 'latestPayment']);
         $data = (new OrderResource($order))->resolve($request);
 
         return $placed->replayed
@@ -92,7 +93,7 @@ class OrderController extends Controller
 
     public function show(Request $request, int $order): JsonResponse
     {
-        $found = $this->ownOrder($request, $order)->load(['store', 'items', 'history']);
+        $found = $this->ownOrder($request, $order)->load(['store', 'items', 'history', 'latestPayment']);
 
         return ApiResponse::success((new OrderResource($found))->resolve($request));
     }
@@ -109,7 +110,7 @@ class OrderController extends Controller
 
         $cancelled = $transitions->transition($found, OrderStatus::Cancelled, OrderActor::Customer, $user, $request->validated('reason'));
 
-        return ApiResponse::success((new OrderResource($cancelled->load(['store', 'items', 'history'])))->resolve($request));
+        return ApiResponse::success((new OrderResource($cancelled->load(['store', 'items', 'history', 'latestPayment'])))->resolve($request));
     }
 
     /**

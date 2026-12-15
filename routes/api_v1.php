@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\OtpController;
@@ -13,6 +14,8 @@ use App\Http\Controllers\Api\V1\Me\AddressController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +33,9 @@ Route::middleware('throttle:catalog')->group(function () {
     Route::get('stores/{store}', [StoreController::class, 'show'])->whereNumber('store')->name('stores.show');
     Route::get('stores/{store}/menu', [MenuController::class, 'show'])->whereNumber('store')->name('stores.menu');
 });
+
+// Fornecedores de pagamento chamam aqui sem sessão: a autenticidade verifica-se pela assinatura.
+Route::post('webhooks/payments/{provider}', PaymentWebhookController::class)->middleware('throttle:webhooks')->name('webhooks.payments');
 
 Route::prefix('auth')->name('auth.')->group(function () {
     Route::post('otp', OtpController::class)->middleware('throttle:otp')->name('otp');
@@ -65,6 +71,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:orders')->name('orders.store');
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->whereNumber('order')->name('orders.payments.store');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
 
     Route::prefix('partner')->name('partner.')->group(function () {
@@ -74,6 +81,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('orders/{order}/reject', [PartnerOrderController::class, 'reject'])->whereNumber('order')->name('orders.reject');
         Route::post('orders/{order}/preparing', [PartnerOrderController::class, 'preparing'])->whereNumber('order')->name('orders.preparing');
         Route::post('orders/{order}/ready', [PartnerOrderController::class, 'ready'])->whereNumber('order')->name('orders.ready');
+    });
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::post('payments/{payment}/refunds', [RefundController::class, 'store'])->middleware('throttle:payments')->whereNumber('payment')->name('payments.refunds.store');
     });
 
     Route::prefix('courier')->name('courier.')->group(function () {

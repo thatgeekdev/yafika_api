@@ -16,4 +16,5 @@ enum PermissionName: string
     case CouriersApprove = 'couriers.approve';
     case AuditLogsView = 'audit_logs.view';
     case PricingManage = 'pricing.manage';
+    case PaymentsRefund = 'payments.refund';
 }

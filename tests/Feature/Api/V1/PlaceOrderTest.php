@@ -83,6 +83,29 @@ it('creates an order from a valid quote, copying prices and the address', functi
         ->and($order->history)->toHaveCount(1);
 });
 
+it('records a pending cash payment for the full total', function () {
+    placeOrder($this, orderBody(newQuote($this)))->assertCreated();
+
+    $payment = App\Models\Payment::query()->firstOrFail();
+
+    expect($payment->provider)->toBe('cash')
+        ->and($payment->method->value)->toBe('cash')
+        ->and($payment->status->value)->toBe('pending')
+        ->and($payment->amount_minor)->toBe(Order::query()->firstOrFail()->total_minor);
+});
+
+it('puts an electronic payment order on hold until it is paid', function () {
+    config(['payments.mpesa.driver' => 'fake']);
+
+    placeOrder($this, orderBody(newQuote($this), ['payment_method' => 'mpesa']))
+        ->assertCreated()
+        ->assertJsonPath('data.status', 'awaiting_payment')
+        ->assertJsonPath('data.payment_status', 'pending')
+        ->assertJsonPath('data.timeline.0.status', 'awaiting_payment');
+
+    expect(App\Models\Payment::query()->count())->toBe(0);
+});
+
 it('never exposes the commission or the courier amount', function () {
     $json = placeOrder($this, orderBody(newQuote($this)))->assertCreated()->getContent();
 

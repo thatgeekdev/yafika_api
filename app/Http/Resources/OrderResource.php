@@ -39,6 +39,8 @@ class OrderResource extends JsonResource
                 'unit_price_minor' => $item->unit_price_minor,
                 'line_total_minor' => $item->line_total_minor,
             ])->all()),
+            // A tentativa de pagamento mais recente (para o ecrã "confirme no seu telemóvel").
+            'payment' => $this->whenLoaded('latestPayment', fn () => $this->latestPayment === null ? null : (new PaymentResource($this->latestPayment))->resolve()),
             'items_subtotal_minor' => $this->items_subtotal_minor,
             'delivery_fee_minor' => $this->delivery_fee_minor,
             'total_minor' => $this->total_minor,
