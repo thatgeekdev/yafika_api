@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\CashController;
+use App\Http\Controllers\Api\V1\Admin\DispatchController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
@@ -8,11 +10,16 @@ use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Catalog\MenuController;
 use App\Http\Controllers\Api\V1\Catalog\StoreController;
+use App\Http\Controllers\Api\V1\Courier\DeliveryController as CourierDeliveryController;
+use App\Http\Controllers\Api\V1\Courier\EarningsController;
+use App\Http\Controllers\Api\V1\Courier\OfferController;
 use App\Http\Controllers\Api\V1\Courier\OnboardingController;
+use App\Http\Controllers\Api\V1\Courier\PresenceController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Me\AddressController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\OrderDeliveryController;
 use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
@@ -71,6 +78,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:orders')->name('orders.store');
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::get('orders/{order}/delivery', [OrderDeliveryController::class, 'show'])->whereNumber('order')->name('orders.delivery');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->whereNumber('order')->name('orders.payments.store');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
 
@@ -84,11 +92,38 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     });
 
     Route::prefix('admin')->name('admin.')->group(function () {
+        Route::middleware('can:cash.manage')->group(function () {
+            Route::get('couriers/{courier}/cash', [CashController::class, 'show'])->whereNumber('courier')->name('couriers.cash.show');
+            Route::post('couriers/{courier}/cash-remittances', [CashController::class, 'store'])->whereNumber('courier')->name('couriers.cash.store');
+            Route::post('cash-remittances/{remittance}/reverse', [CashController::class, 'reverse'])->whereNumber('remittance')->name('cash.reverse');
+        });
+
+        Route::middleware('can:deliveries.dispatch')->group(function () {
+            Route::get('deliveries', [DispatchController::class, 'deliveries'])->name('deliveries.index');
+            Route::get('couriers/online', [DispatchController::class, 'couriers'])->name('couriers.online');
+            Route::post('deliveries/{delivery}/unlock-code', [DispatchController::class, 'unlockCode'])->whereNumber('delivery')->name('deliveries.unlock-code');
+            Route::post('deliveries/{delivery}/offer', [DispatchController::class, 'offer'])->whereNumber('delivery')->name('deliveries.offer');
+        });
+
         Route::post('payments/{payment}/refunds', [RefundController::class, 'store'])->middleware('throttle:payments')->whereNumber('payment')->name('payments.refunds.store');
     });
 
     Route::prefix('courier')->name('courier.')->group(function () {
         Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
+        Route::get('deliveries/active', [CourierDeliveryController::class, 'active'])->name('deliveries.active');
+        Route::post('deliveries/{delivery}/arrived-store', [CourierDeliveryController::class, 'arrivedStore'])->whereNumber('delivery')->name('deliveries.arrived-store');
+        Route::post('deliveries/{delivery}/picked-up', [CourierDeliveryController::class, 'pickedUp'])->whereNumber('delivery')->name('deliveries.picked-up');
+        Route::post('deliveries/{delivery}/arrived-destination', [CourierDeliveryController::class, 'arrivedDestination'])->whereNumber('delivery')->name('deliveries.arrived-destination');
+        Route::post('deliveries/{delivery}/complete', [CourierDeliveryController::class, 'complete'])->middleware('throttle:delivery-code')->whereNumber('delivery')->name('deliveries.complete');
+        Route::post('deliveries/{delivery}/fail', [CourierDeliveryController::class, 'fail'])->whereNumber('delivery')->name('deliveries.fail');
+        Route::get('earnings', [EarningsController::class, 'show'])->name('earnings');
+        Route::get('cash', [EarningsController::class, 'cash'])->name('cash');
+        Route::get('offers', [OfferController::class, 'index'])->name('offers.index');
+        Route::post('offers/{offer}/accept', [OfferController::class, 'accept'])->whereNumber('offer')->name('offers.accept');
+        Route::post('offers/{offer}/decline', [OfferController::class, 'decline'])->whereNumber('offer')->name('offers.decline');
+        Route::get('status', [PresenceController::class, 'show'])->name('status.show');
+        Route::post('status', [PresenceController::class, 'update'])->name('status.update');
+        Route::post('location', [PresenceController::class, 'location'])->middleware('throttle:courier-location')->name('location');
         Route::post('onboarding', [OnboardingController::class, 'store'])->middleware('throttle:uploads')->name('onboarding.store');
     });
 });

@@ -46,3 +46,15 @@ function sms(): App\Services\Sms\ArraySmsSender
 
     return $sender;
 }
+
+/**
+ * A courier the dispatch may use: role, approved application and active account.
+ */
+function approvedCourier(array $attributes = []): App\Models\User
+{
+    $user = App\Models\User::factory()->create($attributes);
+    $user->assignRole(App\Enums\RoleName::Entregador->value);
+    App\Models\CourierProfile::factory()->for($user)->approved()->create();
+
+    return $user->fresh();
+}

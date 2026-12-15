@@ -27,4 +27,30 @@ return [
         ? (int) env('ORDER_PAYMENT_TIMEOUT_MINUTES')
         : null,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Entregadores
+    |--------------------------------------------------------------------------
+    | Quanto tempo uma oferta fica à espera de resposta, e quanto tempo se
+    | guardam as posições. O prazo da oferta vai para as configurações da
+    | plataforma na Fase 7.
+    */
+    'offer_ttl_seconds' => (int) env('DELIVERY_OFFER_TTL_SECONDS', 60),
+
+    'location_retention_days' => (int) env('COURIER_LOCATION_RETENTION_DAYS', 30),
+
+    // Posição mais antiga do que isto deixa de contar para o despacho.
+    'location_fresh_minutes' => (int) env('COURIER_LOCATION_FRESH_MINUTES', 10),
+
+    // Código que o cliente diz ao entregador.
+    'code_max_attempts' => 5,
+
+    'code_ttl_hours' => (int) env('DELIVERY_CODE_TTL_HOURS', 12),
+
+    /*
+    | Limite de numerário que um entregador pode ter consigo sem o entregar. É um valor
+    | comercial por decidir: sem valor (null) não há limite e nenhuma oferta é travada.
+    */
+    'cash_limit_minor' => env('COURIER_CASH_LIMIT_MINOR') !== null ? (int) env('COURIER_CASH_LIMIT_MINOR') : null,
+
 ];

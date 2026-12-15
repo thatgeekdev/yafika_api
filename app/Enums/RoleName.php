@@ -38,6 +38,8 @@ enum RoleName: string
             self::Operador => [
                 PermissionName::UsersView,
                 PermissionName::CouriersApprove,
+                PermissionName::DeliveriesDispatch,
+                PermissionName::CashManage,
             ],
             default => [],
         };

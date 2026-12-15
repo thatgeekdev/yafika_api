@@ -16,3 +16,12 @@ Schedule::command('orders:expire')->everyMinute()->withoutOverlapping()->onOneSe
 
 // Pagamentos pendentes sem callback: consulta o fornecedor a cada minuto.
 Schedule::command('payments:reconcile')->everyMinute()->withoutOverlapping()->onOneServer();
+
+// Posições dos entregadores: guardam-se só 30 dias (COURIER_LOCATION_RETENTION_DAYS).
+Schedule::command('couriers:prune-locations')->dailyAt('03:30')->onOneServer();
+
+// Ofertas de entrega sem resposta voltam à fila (prazo em DELIVERY_OFFER_TTL_SECONDS).
+Schedule::command('deliveries:expire-offers')->everyMinute()->withoutOverlapping()->onOneServer();
+
+// Pedidos concluídos sem comissão no momento voltam a ser lançados quando ela existir.
+Schedule::command('ledger:post-pending')->hourly()->withoutOverlapping()->onOneServer();

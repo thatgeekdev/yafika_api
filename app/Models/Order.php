@@ -135,6 +135,24 @@ class Order extends Model
     }
 
     /**
+     * A entrega em curso, ou a mais recente se já terminou.
+     *
+     * @return HasOne<Delivery, $this>
+     */
+    public function delivery(): HasOne
+    {
+        return $this->hasOne(Delivery::class)->latestOfMany();
+    }
+
+    /**
+     * @return HasMany<LedgerEntry, $this>
+     */
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(LedgerEntry::class);
+    }
+
+    /**
      * @return HasMany<OrderStatusHistory, $this>
      */
     public function history(): HasMany
