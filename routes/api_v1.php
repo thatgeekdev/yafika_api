@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\CashController;
 use App\Http\Controllers\Api\V1\Admin\DispatchController;
+use App\Http\Controllers\Api\V1\Admin\OrderMonitorController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
@@ -93,6 +94,11 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     });
 
     Route::prefix('admin')->name('admin.')->group(function () {
+        Route::middleware('can:orders.monitor')->group(function () {
+            Route::get('orders', [OrderMonitorController::class, 'index'])->name('orders.index');
+            Route::get('orders/{order}', [OrderMonitorController::class, 'show'])->whereNumber('order')->name('orders.show');
+        });
+
         Route::middleware('can:settings.manage')->group(function () {
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
             Route::put('settings/{key}', [SettingController::class, 'update'])->name('settings.update');
