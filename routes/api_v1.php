@@ -167,7 +167,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::post('deliveries/{delivery}/offer', [DispatchController::class, 'offer'])->whereNumber('delivery')->name('deliveries.offer');
         });
 
-        Route::post('payments/{payment}/refunds', [RefundController::class, 'store'])->middleware('throttle:payments')->whereNumber('payment')->name('payments.refunds.store');
+        Route::post('payments/{payment}/refunds', [RefundController::class, 'store'])->middleware(['can:payments.refund', 'throttle:payments'])->whereNumber('payment')->name('payments.refunds.store');
     });
 
     Route::prefix('courier')->name('courier.')->group(function () {
