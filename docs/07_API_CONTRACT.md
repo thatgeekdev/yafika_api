@@ -326,3 +326,29 @@ Chaves: `order.store_accept_timeout_minutes`, `order.payment_timeout_minutes`, `
 | `GET /admin/tickets/{id}` | Detalhe com cliente e notas internas. |
 | `POST /admin/tickets/{id}/notes` | `{ "body": string }`. Notas só se acrescentam. |
 | `PUT /admin/tickets/{id}/status` | `{ "status": "in_progress"\|"resolved"\|"closed", "resolution": string }` (obrigatória ao fechar). `409 ticket_closed`. |
+
+## 9. Notificações e avaliações (implementado nos commits 8.1 a 8.3 e 8.5)
+
+### Dispositivos e central
+
+| Método e rota | Descrição |
+|---|---|
+| `POST /me/devices` | `{ "token": string, "platform": "android"\|"ios" }`. Regista o token de push; se o telemóvel mudar de conta, o token passa para a nova. `204`. |
+| `DELETE /me/devices` | `{ "token": string }`. Apaga só tokens da própria conta. `204`. |
+| `POST /auth/logout` | Aceita `device_token` opcional: apaga o token deste telemóvel. `POST /auth/logout-all` apaga todos. |
+| `GET /me/notifications?unread=1&page=&per_page=` | Mais recentes primeiro; `meta.unread_count`. |
+| `POST /me/notifications/{id}/read` · `POST /me/notifications/read-all` | Marca como lida(s). |
+
+Cada notificação: `{ id, type, title, body, data, read_at, created_at }`. `data` só leva identificadores (`order_id`, `offer_id`, `delivery_id`); **nunca** o código de entrega. O push leva `notification_id`, `type` e os mesmos identificadores, para a app abrir o ecrã certo.
+
+Tipos: `order_accepted`, `order_rejected`, `order_ready`, `order_picked_up`, `order_delivered`, `order_cancelled` (não avisa quem cancelou), `payment_failed`, `offer_received` (entregador), `store_new_order` (equipa da loja).
+
+### Avaliações
+
+| Método e rota | Descrição |
+|---|---|
+| `POST /orders/{id}/rating` | `{ "store_rating": 1-5, "courier_rating": 1-5?, "comment": string? }`. Só o cliente, só pedido entregue e até 7 dias depois (`409 order_not_rateable`, `409 rating_window_closed`); `409 already_rated`; `422 no_courier_to_rate`. |
+| `GET /orders/{id}/rating` | A avaliação feita, ou `null`. |
+| `GET /stores`, `GET /stores/{id}` | Passam a incluir `rating_average` (uma casa decimal, `null` sem avaliações) e `rating_count`. |
+| `GET /admin/ratings?store_id=&with_comment=1` (`ratings.moderate`) | Lista para moderação. |
+| `POST /admin/ratings/{id}/hide-comment` | `{ "reason": string }`. Esconde o comentário; a nota continua a contar. Auditado. |
