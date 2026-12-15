@@ -48,6 +48,9 @@ class AppServiceProvider extends ServiceProvider
         // Registration, login and password reset endpoints, per IP address.
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(20)->by('auth|'.$request->ip()));
 
+        // Catálogo público (sem sessão): por endereço IP.
+        RateLimiter::for('catalog', fn (Request $request) => Limit::perMinute(120)->by('catalog|'.$request->ip()));
+
         // Envio de documentos: poucas tentativas por conta.
         RateLimiter::for('uploads', fn (Request $request) => Limit::perHour(10)->by('uploads|'.$request->user()?->getAuthIdentifier()));
     }
