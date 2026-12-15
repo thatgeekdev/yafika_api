@@ -5,12 +5,14 @@ namespace App\Services\Delivery;
 use App\Enums\DeliveryStatus;
 use App\Enums\OfferStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\SettingKey;
 use App\Exceptions\ApiException;
 use App\Models\CourierPresence;
 use App\Models\Delivery;
 use App\Models\DeliveryOffer;
 use App\Models\User;
 use App\Services\Admin\AuditLogger;
+use App\Services\Admin\PlatformSettings;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -22,6 +24,7 @@ class DispatchService
         private readonly DeliveryService $deliveries,
         private readonly AuditLogger $audit,
         private readonly CashControlService $cash,
+        private readonly PlatformSettings $settings,
     ) {}
 
     public function offer(User $operator, Delivery $delivery, User $courier): DeliveryOffer
@@ -46,7 +49,7 @@ class DispatchService
                 'courier_id' => $courier->id,
                 'offered_by' => $operator->id,
                 'status' => OfferStatus::Pending,
-                'expires_at' => now()->addSeconds((int) config('delivery.offer_ttl_seconds')),
+                'expires_at' => now()->addSeconds((int) $this->settings->int(SettingKey::OfferTtlSeconds)),
             ]);
 
             $this->deliveries->apply($locked, DeliveryStatus::Offered);

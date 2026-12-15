@@ -273,3 +273,56 @@ Antes de alterar contrato:
 - Nunca aceitar nomes de colunas SQL arbitrários do cliente.
 - Restringir payloads e upload de ficheiros por MIME, tamanho, autorização e armazenamento fora da pasta pública quando apropriado.
 - `request_id`/correlation ID para rastrear operação entre API, filas e integrações.
+
+## 8. Administração, liquidações e suporte (implementado nos commits 7.1 a 7.8)
+
+Todas as rotas `/admin/*` exigem uma permissão (papel `operador` ou `admin`); sem ela, `403`. Valores em centavos inteiros (`*_minor`, MZN); datas em ISO 8601 com fuso.
+
+### Configurações da plataforma (`settings.manage`, só administração)
+
+| Método e rota | Descrição |
+|---|---|
+| `GET /admin/settings` | Lista as configurações, com valor actual, valor por omissão, limites e rótulo. |
+| `PUT /admin/settings/{key}` | `{ "value": int\|null, "reason": string? }`. Valida limites; guarda o histórico imutável e regista na auditoria. |
+| `GET /admin/settings/{key}/history` | Quem mudou, quando, de que valor para que valor e porquê. |
+
+Chaves: `order.store_accept_timeout_minutes`, `order.payment_timeout_minutes`, `order.late_after_minutes`, `delivery.offer_ttl_seconds`, `delivery.cash_limit_minor`.
+
+### Monitor e intervenções (`orders.monitor`, `orders.intervene`)
+
+| Método e rota | Descrição |
+|---|---|
+| `GET /admin/orders?store_id=&status[]=&late=1` | Pedidos em curso com `minutes_in_status` e `is_late`; `meta.late_after_minutes`. |
+| `GET /admin/orders/{id}` | Detalhe: estados do pedido, pagamento e entrega, totais, itens, pagamentos e histórico. |
+| `POST /admin/orders/{id}/cancel` | `{ "reason": string, "refund": bool? }`. Cancela em qualquer estado não terminado (e a entrega). Reembolso total só para quem tem `payments.refund`; senão `refund_pending: true`. `409 invalid_order_transition` se já terminou. |
+| `POST /admin/deliveries/{id}/reassign` | `{ "reason": string, "courier_id": int? }`. Devolve a entrega à fila (até ser levantada) e, se indicado, oferece logo a outro entregador. |
+| `POST /admin/deliveries/{id}/mark-failed` | `{ "reason": "customer_absent"\|"wrong_address"\|"customer_refused"\|"other", "note": string? }`. `409 delivery_already_closed`. |
+
+### Liquidações (`settlements.manage`, só administração)
+
+| Método e rota | Descrição |
+|---|---|
+| `POST /admin/settlements` | `{ "kind": "store"\|"courier", "week_start": "YYYY-MM-DD" }`. A semana começa numa segunda-feira e já terminou (`422 invalid_period`, `422 period_not_finished`); `409 settlement_exists`, `409 nothing_to_settle`. Cada lançamento do razão entra num só lote. Nos entregadores, o numerário retido desconta-se (`cash_deducted_minor`). |
+| `GET /admin/settlements?kind=` | Lotes, mais recentes primeiro. |
+| `GET /admin/settlements/{id}` | Lote com as linhas (`sales_minor`, `commission_minor`, `gross_minor`, `cash_deducted_minor`, `net_minor`). |
+| `GET /admin/settlements/{id}/export` | CSV (UTF-8 com BOM). |
+| `POST /admin/settlements/{id}/paid` | `{ "reference": string }`. Marca como pago uma vez (`409 settlement_already_paid`); depois o lote não se altera. |
+
+### Relatórios e indicadores
+
+| Método e rota | Descrição |
+|---|---|
+| `GET /partner/reports/sales?from=&to=&store_id=` | Vendas por dia (concluídos), recusados e cancelados à parte; só lojas do parceiro; máximo 93 dias; `meta.totals`. |
+| `GET /partner/reports/statement?store_id=` | Extracto das liquidações das lojas do parceiro. |
+| `GET /admin/indicators?from=&to=` (`orders.monitor`) | Pedidos, valor, `cancellation_rate_bps`, `avg_delivery_minutes`, `couriers_online`, e dias. Por omissão, hoje (Africa/Maputo). |
+
+### Suporte
+
+| Método e rota | Descrição |
+|---|---|
+| `POST /orders/{id}/issues` | `{ "category": "missing_item"\|"wrong_item"\|"late"\|"quality"\|"courier"\|"payment"\|"other", "description": string }`. Só o cliente do pedido (outros: `404`). `429 too_many_open_tickets` ao passar 3 em aberto. |
+| `GET /orders/{id}/issues` | Os pedidos de ajuda do cliente neste pedido, com a resposta (`resolution`); nunca as notas internas. |
+| `GET /admin/tickets?status[]=` (`tickets.manage`) | Fila, mais antigos primeiro (por omissão abertos e em curso). |
+| `GET /admin/tickets/{id}` | Detalhe com cliente e notas internas. |
+| `POST /admin/tickets/{id}/notes` | `{ "body": string }`. Notas só se acrescentam. |
+| `PUT /admin/tickets/{id}/status` | `{ "status": "in_progress"\|"resolved"\|"closed", "resolution": string }` (obrigatória ao fechar). `409 ticket_closed`. |

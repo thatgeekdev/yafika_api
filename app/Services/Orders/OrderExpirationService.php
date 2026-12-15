@@ -5,9 +5,11 @@ namespace App\Services\Orders;
 use App\Enums\OrderActor;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\SettingKey;
 use App\Events\OrderAutoCancelled;
 use App\Exceptions\ApiException;
 use App\Models\Order;
+use App\Services\Admin\PlatformSettings;
 use Carbon\CarbonInterface;
 
 /**
@@ -25,7 +27,10 @@ class OrderExpirationService
 
     public const PAYMENT_TIMEOUT_REASON = 'O pagamento não foi concluído a tempo.';
 
-    public function __construct(private readonly OrderTransitionService $transitions) {}
+    public function __construct(
+        private readonly OrderTransitionService $transitions,
+        private readonly PlatformSettings $settings,
+    ) {}
 
     /**
      * @return array{store: int, payment: int}
@@ -37,14 +42,14 @@ class OrderExpirationService
         return [
             'store' => $this->expire(
                 OrderStatus::PendingPartner,
-                config('delivery.store_accept_timeout_minutes'),
+                $this->settings->int(SettingKey::StoreAcceptTimeoutMinutes),
                 self::STORE_TIMEOUT_REASON,
                 [],
                 $now,
             ),
             'payment' => $this->expire(
                 OrderStatus::AwaitingPayment,
-                config('delivery.payment_timeout_minutes'),
+                $this->settings->int(SettingKey::PaymentTimeoutMinutes),
                 self::PAYMENT_TIMEOUT_REASON,
                 ['payment_status' => PaymentStatus::Expired],
                 $now,

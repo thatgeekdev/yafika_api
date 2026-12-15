@@ -2,7 +2,13 @@
 
 use App\Http\Controllers\Api\V1\Admin\CashController;
 use App\Http\Controllers\Api\V1\Admin\DispatchController;
+use App\Http\Controllers\Api\V1\Admin\IndicatorController;
+use App\Http\Controllers\Api\V1\Admin\InterventionController;
+use App\Http\Controllers\Api\V1\Admin\OrderMonitorController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
+use App\Http\Controllers\Api\V1\Admin\SettingController;
+use App\Http\Controllers\Api\V1\Admin\SettlementController;
+use App\Http\Controllers\Api\V1\Admin\TicketController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\OtpController;
@@ -20,7 +26,9 @@ use App\Http\Controllers\Api\V1\Me\AddressController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderDeliveryController;
+use App\Http\Controllers\Api\V1\OrderIssueController;
 use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
+use App\Http\Controllers\Api\V1\Partner\ReportController as PartnerReportController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Http\Controllers\Api\V1\QuoteController;
@@ -81,6 +89,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('orders/{order}/delivery', [OrderDeliveryController::class, 'show'])->whereNumber('order')->name('orders.delivery');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->whereNumber('order')->name('orders.payments.store');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+    Route::get('orders/{order}/issues', [OrderIssueController::class, 'index'])->whereNumber('order')->name('orders.issues.index');
+    Route::post('orders/{order}/issues', [OrderIssueController::class, 'store'])->middleware('throttle:10,1')->whereNumber('order')->name('orders.issues.store');
 
     Route::prefix('partner')->name('partner.')->group(function () {
         Route::get('orders', [PartnerOrderController::class, 'index'])->name('orders.index');
@@ -89,9 +99,45 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('orders/{order}/reject', [PartnerOrderController::class, 'reject'])->whereNumber('order')->name('orders.reject');
         Route::post('orders/{order}/preparing', [PartnerOrderController::class, 'preparing'])->whereNumber('order')->name('orders.preparing');
         Route::post('orders/{order}/ready', [PartnerOrderController::class, 'ready'])->whereNumber('order')->name('orders.ready');
+        Route::get('reports/sales', [PartnerReportController::class, 'sales'])->name('reports.sales');
+        Route::get('reports/statement', [PartnerReportController::class, 'statement'])->name('reports.statement');
     });
 
     Route::prefix('admin')->name('admin.')->group(function () {
+        Route::middleware('can:orders.monitor')->group(function () {
+            Route::get('orders', [OrderMonitorController::class, 'index'])->name('orders.index');
+            Route::get('orders/{order}', [OrderMonitorController::class, 'show'])->whereNumber('order')->name('orders.show');
+        });
+
+        Route::get('indicators', [IndicatorController::class, 'index'])->middleware('can:orders.monitor')->name('indicators');
+
+        Route::middleware('can:orders.intervene')->group(function () {
+            Route::post('orders/{order}/cancel', [InterventionController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+            Route::post('deliveries/{delivery}/reassign', [InterventionController::class, 'reassign'])->whereNumber('delivery')->name('deliveries.reassign');
+            Route::post('deliveries/{delivery}/mark-failed', [InterventionController::class, 'markFailed'])->whereNumber('delivery')->name('deliveries.mark-failed');
+        });
+
+        Route::middleware('can:tickets.manage')->group(function () {
+            Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
+            Route::get('tickets/{ticket}', [TicketController::class, 'show'])->whereNumber('ticket')->name('tickets.show');
+            Route::post('tickets/{ticket}/notes', [TicketController::class, 'note'])->whereNumber('ticket')->name('tickets.note');
+            Route::put('tickets/{ticket}/status', [TicketController::class, 'status'])->whereNumber('ticket')->name('tickets.status');
+        });
+
+        Route::middleware('can:settlements.manage')->group(function () {
+            Route::get('settlements', [SettlementController::class, 'index'])->name('settlements.index');
+            Route::post('settlements', [SettlementController::class, 'store'])->name('settlements.store');
+            Route::get('settlements/{batch}', [SettlementController::class, 'show'])->whereNumber('batch')->name('settlements.show');
+            Route::get('settlements/{batch}/export', [SettlementController::class, 'export'])->whereNumber('batch')->name('settlements.export');
+            Route::post('settlements/{batch}/paid', [SettlementController::class, 'paid'])->whereNumber('batch')->name('settlements.paid');
+        });
+
+        Route::middleware('can:settings.manage')->group(function () {
+            Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+            Route::put('settings/{key}', [SettingController::class, 'update'])->name('settings.update');
+            Route::get('settings/{key}/history', [SettingController::class, 'history'])->name('settings.history');
+        });
+
         Route::middleware('can:cash.manage')->group(function () {
             Route::get('couriers/{courier}/cash', [CashController::class, 'show'])->whereNumber('courier')->name('couriers.cash.show');
             Route::post('couriers/{courier}/cash-remittances', [CashController::class, 'store'])->whereNumber('courier')->name('couriers.cash.store');

@@ -40,6 +40,9 @@ enum RoleName: string
                 PermissionName::CouriersApprove,
                 PermissionName::DeliveriesDispatch,
                 PermissionName::CashManage,
+                PermissionName::OrdersMonitor,
+                PermissionName::OrdersIntervene,
+                PermissionName::TicketsManage,
             ],
             default => [],
         };
