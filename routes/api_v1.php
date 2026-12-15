@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Admin\OrderMonitorController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\SettlementController;
+use App\Http\Controllers\Api\V1\Admin\TicketController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\OtpController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Api\V1\Me\AddressController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderDeliveryController;
+use App\Http\Controllers\Api\V1\OrderIssueController;
 use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
 use App\Http\Controllers\Api\V1\Partner\ReportController as PartnerReportController;
 use App\Http\Controllers\Api\V1\PaymentController;
@@ -87,6 +89,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('orders/{order}/delivery', [OrderDeliveryController::class, 'show'])->whereNumber('order')->name('orders.delivery');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->whereNumber('order')->name('orders.payments.store');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+    Route::get('orders/{order}/issues', [OrderIssueController::class, 'index'])->whereNumber('order')->name('orders.issues.index');
+    Route::post('orders/{order}/issues', [OrderIssueController::class, 'store'])->middleware('throttle:10,1')->whereNumber('order')->name('orders.issues.store');
 
     Route::prefix('partner')->name('partner.')->group(function () {
         Route::get('orders', [PartnerOrderController::class, 'index'])->name('orders.index');
@@ -111,6 +115,13 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::post('orders/{order}/cancel', [InterventionController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
             Route::post('deliveries/{delivery}/reassign', [InterventionController::class, 'reassign'])->whereNumber('delivery')->name('deliveries.reassign');
             Route::post('deliveries/{delivery}/mark-failed', [InterventionController::class, 'markFailed'])->whereNumber('delivery')->name('deliveries.mark-failed');
+        });
+
+        Route::middleware('can:tickets.manage')->group(function () {
+            Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
+            Route::get('tickets/{ticket}', [TicketController::class, 'show'])->whereNumber('ticket')->name('tickets.show');
+            Route::post('tickets/{ticket}/notes', [TicketController::class, 'note'])->whereNumber('ticket')->name('tickets.note');
+            Route::put('tickets/{ticket}/status', [TicketController::class, 'status'])->whereNumber('ticket')->name('tickets.status');
         });
 
         Route::middleware('can:settlements.manage')->group(function () {
