@@ -37,6 +37,9 @@ class StoreResource extends JsonResource
             'is_open' => $isOpen,
             'is_paused' => $this->is_paused,
             'accepting_orders' => $isOpen && ! $this->is_paused,
+            // Média com uma casa decimal; nulo enquanto ninguém avaliou.
+            'rating_average' => (int) $this->resource->getAttribute('rating_count') > 0 ? round((float) $this->resource->getAttribute('rating_avg'), 1) : null,
+            'rating_count' => (int) $this->resource->getAttribute('rating_count'),
             'categories' => CategoryResource::collection($this->whenLoaded('categories'))->resolve($request),
             'hours' => $this->whenLoaded('hours', fn () => $this->hours
                 ->sortBy(['day_of_week', 'opens_at'])

@@ -22,6 +22,7 @@ enum PermissionName: string
     case SettingsManage = 'settings.manage';
     case SettlementsManage = 'settlements.manage';
     case TicketsManage = 'tickets.manage';
+    case RatingsModerate = 'ratings.moderate';
     case OrdersMonitor = 'orders.monitor';
     case OrdersIntervene = 'orders.intervene';
 }

@@ -40,6 +40,8 @@ class StoreController extends Controller
 
         $query = Store::query()
             ->visible()
+            ->withAvg('ratings as rating_avg', 'store_rating')
+            ->withCount('ratings as rating_count')
             ->with(['city', 'categories', 'hours', 'hourExceptions' => $this->recentExceptions()])
             ->when($filters['category'] ?? null, fn (Builder $q, string $slug) => $q->whereHas(
                 'categories',
@@ -82,6 +84,8 @@ class StoreController extends Controller
     {
         $found = Store::query()
             ->visible()
+            ->withAvg('ratings as rating_avg', 'store_rating')
+            ->withCount('ratings as rating_count')
             ->with(['city', 'categories', 'hours', 'hourExceptions' => $this->recentExceptions()])
             ->findOrFail($store);
 

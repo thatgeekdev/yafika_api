@@ -43,6 +43,7 @@ enum RoleName: string
                 PermissionName::OrdersMonitor,
                 PermissionName::OrdersIntervene,
                 PermissionName::TicketsManage,
+                PermissionName::RatingsModerate,
             ],
             default => [],
         };

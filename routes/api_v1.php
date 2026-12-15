@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Admin\DispatchController;
 use App\Http\Controllers\Api\V1\Admin\IndicatorController;
 use App\Http\Controllers\Api\V1\Admin\InterventionController;
 use App\Http\Controllers\Api\V1\Admin\OrderMonitorController;
+use App\Http\Controllers\Api\V1\Admin\RatingController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\SettlementController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderDeliveryController;
 use App\Http\Controllers\Api\V1\OrderIssueController;
+use App\Http\Controllers\Api\V1\OrderRatingController;
 use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
 use App\Http\Controllers\Api\V1\Partner\ReportController as PartnerReportController;
 use App\Http\Controllers\Api\V1\PaymentController;
@@ -96,6 +98,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('orders/{order}/delivery', [OrderDeliveryController::class, 'show'])->whereNumber('order')->name('orders.delivery');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->whereNumber('order')->name('orders.payments.store');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+    Route::get('orders/{order}/rating', [OrderRatingController::class, 'show'])->whereNumber('order')->name('orders.rating.show');
+    Route::post('orders/{order}/rating', [OrderRatingController::class, 'store'])->middleware('throttle:10,1')->whereNumber('order')->name('orders.rating.store');
     Route::get('orders/{order}/issues', [OrderIssueController::class, 'index'])->whereNumber('order')->name('orders.issues.index');
     Route::post('orders/{order}/issues', [OrderIssueController::class, 'store'])->middleware('throttle:10,1')->whereNumber('order')->name('orders.issues.store');
 
@@ -129,6 +133,11 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::get('tickets/{ticket}', [TicketController::class, 'show'])->whereNumber('ticket')->name('tickets.show');
             Route::post('tickets/{ticket}/notes', [TicketController::class, 'note'])->whereNumber('ticket')->name('tickets.note');
             Route::put('tickets/{ticket}/status', [TicketController::class, 'status'])->whereNumber('ticket')->name('tickets.status');
+        });
+
+        Route::middleware('can:ratings.moderate')->group(function () {
+            Route::get('ratings', [RatingController::class, 'index'])->name('ratings.index');
+            Route::post('ratings/{rating}/hide-comment', [RatingController::class, 'hide'])->whereNumber('rating')->name('ratings.hide');
         });
 
         Route::middleware('can:settlements.manage')->group(function () {

@@ -107,6 +107,14 @@ class Store extends Model
     }
 
     /**
+     * @return HasMany<Rating, $this>
+     */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(Rating::class);
+    }
+
+    /**
      * @return HasMany<StoreMember, $this>
      */
     public function members(): HasMany
