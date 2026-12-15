@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\V1\Courier\OnboardingController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Me\AddressController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\Partner\OrderController as PartnerOrderController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +61,20 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::post('quotes', [QuoteController::class, 'store'])->middleware('throttle:quotes')->name('quotes.store');
     Route::get('quotes/{quote}', [QuoteController::class, 'show'])->name('quotes.show');
+
+    Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:orders')->name('orders.store');
+    Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+
+    Route::prefix('partner')->name('partner.')->group(function () {
+        Route::get('orders', [PartnerOrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}', [PartnerOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+        Route::post('orders/{order}/accept', [PartnerOrderController::class, 'accept'])->whereNumber('order')->name('orders.accept');
+        Route::post('orders/{order}/reject', [PartnerOrderController::class, 'reject'])->whereNumber('order')->name('orders.reject');
+        Route::post('orders/{order}/preparing', [PartnerOrderController::class, 'preparing'])->whereNumber('order')->name('orders.preparing');
+        Route::post('orders/{order}/ready', [PartnerOrderController::class, 'ready'])->whereNumber('order')->name('orders.ready');
+    });
 
     Route::prefix('courier')->name('courier.')->group(function () {
         Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');

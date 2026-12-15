@@ -22,6 +22,14 @@ pest()->extend(TestCase::class)
     ->in('Unit');
 
 /*
+| Concurrency tests run real parallel processes against the database, so they
+| cannot live inside a rolled-back transaction: they commit and clean up after
+| themselves (see tests/Concurrency/Parallel.php).
+*/
+pest()->extend(TestCase::class)
+    ->in('Concurrency');
+
+/*
 |--------------------------------------------------------------------------
 | Helpers
 |--------------------------------------------------------------------------

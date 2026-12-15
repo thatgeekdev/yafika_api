@@ -117,23 +117,49 @@ Resposta `201`: `id` (ULID), `items[]` (nome, opções, `unit_price_minor`, `lin
 
 Fórmula da tarifa (inteiros, meio arredonda para cima): distância Haversine em metros × factor de correcção, × valor por km, + taxa base, limitada ao mínimo e ao máximo. Os valores são os da regra publicada em `delivery_pricing_rules` (versionada e imutável depois de publicada); a cotação guarda a versão usada.
 
-### Pedidos
+### Pedidos do cliente (implementado nos commits 4.3 a 4.6)
+
+Requerem sessão.
+
+| Método | Rota | Objectivo |
+|---|---|---|
+| POST | `/orders` | Confirmar pedido com uma cotação válida (10 por minuto) |
+| GET | `/orders` | Os meus pedidos, mais recentes primeiro. Filtros: `active=1` (em curso) ou `active=0` (terminados), `page`, `per_page` (máx. 50) |
+| GET | `/orders/{id}` | Detalhe com itens, três estados e linha do tempo |
+| POST | `/orders/{id}/cancel` | Cancelar, só antes de a loja aceitar; `reason` obrigatório (3–300 caracteres) |
+
+**Criar pedido.** Corpo: `quote_id`, `payment_method` (`cash`; `mpesa` responde `422 payment_method_unavailable` até existir o fornecedor) e `notes` opcional (até 300). O cabeçalho `Idempotency-Key` (8 a 80 caracteres: letras, números e `- _ . :`) é obrigatório (`400 idempotency_key_required`); a app gera uma chave por tentativa de confirmação. Repetir o mesmo pedido com a mesma chave devolve o pedido já criado (`200` com `Idempotent-Replayed: true`); a mesma chave com outro pedido responde `422 idempotency_key_reused`. Preços, totais e morada são os da cotação; a app não os envia.
+
+| Estado | `error.code` | Quando |
+|---|---|---|
+| 404 | `not_found` | Cotação de outro cliente ou inexistente; pedido de outro cliente |
+| 409 | `quote_already_used` | A cotação já gerou um pedido (com outra chave) |
+| 410 | `quote_expired` | A cotação passou os 10 minutos: pedir outra |
+| 409 | `store_paused`, `store_closed`, `store_unavailable`, `outside_zone`, `product_unavailable`, `option_unavailable` | Algo mudou desde a cotação |
+| 409 | `invalid_order_transition` | Cancelar depois de a loja aceitar, ou um pedido já terminado |
+| 422 | `reason_required` / validação | Motivo em falta |
+
+**Estados do pedido** (`status`): `awaiting_payment`, `pending_partner`, `accepted`, `rejected`, `preparing`, `ready_for_pickup`, `completed`, `cancelled`. **Estado do pagamento** (`payment_status`): `pending`, `paid`, `failed`, `expired`, `cancelled`, `partially_refunded`, `refunded`. A resposta inclui `timeline` (estado, instante, `by` = customer/partner/operator/system, motivo). A comissão e o valor do entregador são internos e nunca saem para o cliente.
+
+### Parceiro (implementado nos commits 4.7 e 4.8, parte de API)
+
+A fila de pedidos da loja. Requer sessão de uma conta que seja membro da loja; pedidos de outras lojas respondem `404`. Um parceiro suspenso vê os pedidos mas as acções respondem `403`. A página `/parceiro` (Filament) que consome estas rotas fica para quando o painel estiver instalado.
+
+| Método | Rota | Objectivo |
+|---|---|---|
+| GET | `/partner/orders` | Fila: por omissão pedidos em curso, os mais antigos primeiro. Filtros `store_id`, `status[]`, `page`, `per_page`. `meta.pending_count` = pedidos à espera de resposta (para o alerta) |
+| GET | `/partner/orders/{id}` | Detalhe: itens com opções, notas, valores, o que cabe à loja e linha do tempo com quem mudou e quando |
+| POST | `/partner/orders/{id}/accept` | Aceitar, com `estimated_prep_minutes` (1–240) |
+| POST | `/partner/orders/{id}/reject` | Recusar, com `reason` |
+| POST | `/partner/orders/{id}/preparing` | Pôr em preparação |
+| POST | `/partner/orders/{id}/ready` | Marcar pronto para recolha |
+
+A loja vê o primeiro nome do cliente, nunca o telefone nem a morada (são do entregador). Passos fora de ordem respondem `409 invalid_order_transition`.
+
+### Entregador (proposto)
 
 | Método | Rota proposta | Objectivo |
 |---|---|---|
-| POST | `/orders` | Confirmar pedido com cotação válida |
-| GET | `/orders` | Listar pedidos visíveis ao actor |
-| GET | `/orders/{order}` | Detalhe autorizado |
-| POST | `/orders/{order}/cancel` | Pedir cancelamento, sujeito a política |
-
-### Parceiro e entregador
-
-| Método | Rota proposta | Objectivo |
-|---|---|---|
-| GET | `/partner/orders` | Pedidos do parceiro autenticado |
-| POST | `/partner/orders/{order}/accept` | Aceitar |
-| POST | `/partner/orders/{order}/reject` | Rejeitar, com motivo permitido |
-| POST | `/partner/orders/{order}/ready` | Marcar pronto |
 | GET | `/driver/deliveries` | Tarefas do entregador autenticado |
 | POST | `/driver/deliveries/{delivery}/accept` | Aceitar atribuição/oferta |
 | POST | `/driver/deliveries/{delivery}/pickup` | Confirmar recolha |

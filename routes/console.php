@@ -10,3 +10,6 @@ use Illuminate\Support\Facades\Schedule;
 
 // Expired API tokens are useless; keep the table small.
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
+// Pedidos parados (loja sem responder, pagamento por concluir): a cada minuto.
+Schedule::command('orders:expire')->everyMinute()->withoutOverlapping()->onOneServer();
