@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Admin\InterventionController;
 use App\Http\Controllers\Api\V1\Admin\OrderMonitorController;
 use App\Http\Controllers\Api\V1\Admin\RefundController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
+use App\Http\Controllers\Api\V1\Admin\SettlementController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\OtpController;
@@ -104,6 +105,14 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::post('orders/{order}/cancel', [InterventionController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
             Route::post('deliveries/{delivery}/reassign', [InterventionController::class, 'reassign'])->whereNumber('delivery')->name('deliveries.reassign');
             Route::post('deliveries/{delivery}/mark-failed', [InterventionController::class, 'markFailed'])->whereNumber('delivery')->name('deliveries.mark-failed');
+        });
+
+        Route::middleware('can:settlements.manage')->group(function () {
+            Route::get('settlements', [SettlementController::class, 'index'])->name('settlements.index');
+            Route::post('settlements', [SettlementController::class, 'store'])->name('settlements.store');
+            Route::get('settlements/{batch}', [SettlementController::class, 'show'])->whereNumber('batch')->name('settlements.show');
+            Route::get('settlements/{batch}/export', [SettlementController::class, 'export'])->whereNumber('batch')->name('settlements.export');
+            Route::post('settlements/{batch}/paid', [SettlementController::class, 'paid'])->whereNumber('batch')->name('settlements.paid');
         });
 
         Route::middleware('can:settings.manage')->group(function () {

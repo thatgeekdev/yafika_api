@@ -20,6 +20,7 @@ enum PermissionName: string
     case DeliveriesDispatch = 'deliveries.dispatch';
     case CashManage = 'cash.manage';
     case SettingsManage = 'settings.manage';
+    case SettlementsManage = 'settlements.manage';
     case OrdersMonitor = 'orders.monitor';
     case OrdersIntervene = 'orders.intervene';
 }
