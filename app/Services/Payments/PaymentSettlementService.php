@@ -2,12 +2,14 @@
 
 namespace App\Services\Payments;
 
+use App\Enums\NotificationType;
 use App\Enums\OrderActor;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentAttemptStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Services\Notifications\NotificationService;
 use App\Services\Orders\OrderTransitionService;
 use Illuminate\Support\Facades\DB;
 
@@ -36,7 +38,10 @@ class PaymentSettlementService
 
     public const CURRENCY_MISMATCH = 'currency_mismatch';
 
-    public function __construct(private readonly OrderTransitionService $transitions) {}
+    public function __construct(
+        private readonly OrderTransitionService $transitions,
+        private readonly NotificationService $notifications,
+    ) {}
 
     /**
      * @return string Um dos resultados acima (guarda-se em payment_events.outcome)
@@ -100,6 +105,11 @@ class PaymentSettlementService
                 default => PaymentStatus::Failed,
             };
             $order->save();
+
+            // Falhou ou expirou: o cliente pode tentar de novo (não avisa quem cancelou).
+            if ($new !== PaymentAttemptStatus::Cancelled) {
+                $this->notifications->notifyUser($order->user_id, NotificationType::PaymentFailed, ['number' => $order->number], ['order_id' => $order->id]);
+            }
 
             return self::APPLIED;
         });

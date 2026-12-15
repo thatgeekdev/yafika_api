@@ -3,6 +3,7 @@
 namespace App\Services\Delivery;
 
 use App\Enums\DeliveryStatus;
+use App\Enums\NotificationType;
 use App\Enums\OfferStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\SettingKey;
@@ -13,6 +14,7 @@ use App\Models\DeliveryOffer;
 use App\Models\User;
 use App\Services\Admin\AuditLogger;
 use App\Services\Admin\PlatformSettings;
+use App\Services\Notifications\NotificationService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,6 +27,7 @@ class DispatchService
         private readonly AuditLogger $audit,
         private readonly CashControlService $cash,
         private readonly PlatformSettings $settings,
+        private readonly NotificationService $notifications,
     ) {}
 
     public function offer(User $operator, Delivery $delivery, User $courier): DeliveryOffer
@@ -53,6 +56,11 @@ class DispatchService
             ]);
 
             $this->deliveries->apply($locked, DeliveryStatus::Offered);
+
+            // Sem morada nem telefone: o entregador só vê isso depois de aceitar.
+            $this->notifications->notifyUser($courier->id, NotificationType::OfferReceived, [
+                'seconds' => (int) $this->settings->int(SettingKey::OfferTtlSeconds),
+            ], ['offer_id' => $offer->id, 'delivery_id' => $locked->id]);
 
             $this->audit->record('delivery.offered', $locked, [], ['courier_id' => $courier->id, 'offer_id' => $offer->id], $operator);
 

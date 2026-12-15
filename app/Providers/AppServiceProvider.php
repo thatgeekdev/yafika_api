@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Contracts\PushSender;
 use App\Contracts\SmsSender;
+use App\Services\Notifications\ArrayPushSender;
+use App\Services\Notifications\LogPushSender;
 use App\Services\Sms\ArraySmsSender;
 use App\Services\Sms\LogSmsSender;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -25,6 +28,16 @@ class AppServiceProvider extends ServiceProvider
                 'log' => new LogSmsSender($app->environment()),
                 'array' => new ArraySmsSender,
                 default => throw new InvalidArgumentException("Unknown SMS driver [{$driver}]."),
+            };
+        });
+
+        $this->app->singleton(PushSender::class, function (): PushSender {
+            $driver = (string) config('notifications.push_driver');
+
+            return match ($driver) {
+                'log' => new LogPushSender,
+                'array' => new ArrayPushSender,
+                default => throw new InvalidArgumentException("Unknown push driver [{$driver}]."),
             };
         });
     }

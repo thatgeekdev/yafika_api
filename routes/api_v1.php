@@ -23,6 +23,8 @@ use App\Http\Controllers\Api\V1\Courier\OnboardingController;
 use App\Http\Controllers\Api\V1\Courier\PresenceController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Me\AddressController;
+use App\Http\Controllers\Api\V1\Me\DeviceController;
+use App\Http\Controllers\Api\V1\Me\NotificationController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderDeliveryController;
@@ -75,6 +77,11 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('me', [MeController::class, 'show'])->name('me.show');
     Route::patch('me', [MeController::class, 'update'])->name('me.update');
 
+    Route::post('me/devices', [DeviceController::class, 'store'])->name('me.devices.store');
+    Route::delete('me/devices', [DeviceController::class, 'destroy'])->name('me.devices.destroy');
+    Route::get('me/notifications', [NotificationController::class, 'index'])->name('me.notifications.index');
+    Route::post('me/notifications/read-all', [NotificationController::class, 'readAll'])->name('me.notifications.read-all');
+    Route::post('me/notifications/{notification}/read', [NotificationController::class, 'read'])->name('me.notifications.read');
     Route::apiResource('me/addresses', AddressController::class)
         ->parameters(['addresses' => 'address'])
         ->whereNumber('address')

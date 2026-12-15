@@ -2,6 +2,7 @@
 
 namespace App\Services\Orders;
 
+use App\Enums\NotificationType;
 use App\Enums\OrderActor;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
@@ -11,6 +12,7 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\User;
 use App\Services\Delivery\DeliveryService;
+use App\Services\Notifications\NotificationService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,6 +25,7 @@ class OrderTransitionService
     public function __construct(
         private readonly OrderStateMachine $machine,
         private readonly DeliveryService $deliveries,
+        private readonly NotificationService $notifications,
     ) {}
 
     /**
@@ -99,8 +102,39 @@ class OrderTransitionService
                 'created_at' => $now,
             ]);
 
+            $this->notify($locked, $to, $actorType);
+
             return $locked;
         });
+    }
+
+    /**
+     * Quem precisa de saber, sabe: o cliente de cada passo (menos do que ele próprio fez),
+     * e a loja quando chega um pedido para aceitar.
+     */
+    private function notify(Order $order, OrderStatus $to, OrderActor $actor): void
+    {
+        $data = ['order_id' => $order->id];
+        $params = ['number' => $order->number];
+
+        if ($to === OrderStatus::PendingPartner) {
+            $this->notifications->notifyStore($order->store_id, NotificationType::StoreNewOrder, $params, $data);
+
+            return;
+        }
+
+        $type = match ($to) {
+            OrderStatus::Accepted => NotificationType::OrderAccepted,
+            OrderStatus::Rejected => NotificationType::OrderRejected,
+            OrderStatus::ReadyForPickup => NotificationType::OrderReady,
+            OrderStatus::Completed => NotificationType::OrderDelivered,
+            OrderStatus::Cancelled => $actor === OrderActor::Customer ? null : NotificationType::OrderCancelled,
+            default => null,
+        };
+
+        if ($type !== null) {
+            $this->notifications->notifyUser($order->user_id, $type, $params, $data);
+        }
     }
 
     /**
