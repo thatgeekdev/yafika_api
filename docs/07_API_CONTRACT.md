@@ -15,17 +15,55 @@
 
 ## 2. Recursos/endpoints a avaliar
 
-### Autenticação e conta
+### Autenticação e conta (implementado nos commits 1.3–1.7)
 
-| Método | Rota proposta | Objectivo |
+Todas as rotas abaixo ficam sob `/api/v1`. O telefone aceita qualquer formato moçambicano comum (`84 123 4567`, `+258841234567`…) e é guardado em E.164.
+
+| Método | Rota | Autenticação | Corpo | Resposta | Erros específicos |
+|---|---|---|---|---|---|
+| POST | `/auth/otp` | Pública, limite por IP | `phone`, `purpose` (`register` \| `reset_password`) | 202 `{phone (mascarado), expires_in, resend_in}` | 422 telefone já registado (só `register`); 429 `otp_cooldown`, `otp_limit_reached`, `too_many_requests` |
+| POST | `/auth/register` | Pública | `name`, `phone`, `password`, `otp_code`, `device_name` | 201 `{token, token_type, expires_at, user}` | 422 `otp_invalid`, `validation_failed`; 429 `otp_too_many_attempts` |
+| POST | `/auth/login` | Pública | `phone`, `password`, `device_name` | 200 `{token, token_type, expires_at, user}` | 401 `invalid_credentials`; 403 `account_suspended`; 429 `too_many_login_attempts` (6.ª falha) |
+| POST | `/auth/password/reset` | Pública | `phone`, `otp_code`, `password` | 200 `{message}`; todos os tokens são revogados | 422 `otp_invalid` |
+| POST | `/auth/logout` | Token | — | 204; revoga só este dispositivo | 401 |
+| POST | `/auth/logout-all` | Token | — | 204; revoga todos os dispositivos | 401 |
+| GET | `/me` | Token | — | 200 `UserResource` | 401; 403 `account_suspended` |
+| PATCH | `/me` | Token | `name?`, `email?` (vazio remove) | 200 `UserResource` | 422 email já usado |
+
+Regras:
+
+- **Recuperação sem enumeração:** `POST /auth/otp` com `reset_password` responde 202 igual para números sem conta ou suspensos, sem enviar SMS.
+- **Código OTP:** 6 dígitos, válido 5 minutos, 5 tentativas; cada novo código invalida o anterior; 60 s entre envios e 5 por hora por número.
+- **Tokens:** um por dispositivo (`device_name`), validade de 30 dias (`SANCTUM_TOKEN_EXPIRATION`). Enviar como `Authorization: Bearer <token>`.
+- **Contas suspensas:** recebem 403 `account_suspended` em qualquer rota autenticada; suspender pela aplicação revoga logo todos os tokens.
+- **Contas pendentes** (entregadores à espera de aprovação) podem iniciar sessão e consultar `/me`.
+- Toda a rota nova autenticada usa `['auth:sanctum', 'active']`; o teste `tests/Feature/Security/RouteProtectionTest.php` falha se uma rota ficar desprotegida.
+
+`UserResource`:
+
+```json
+{
+  "id": 12,
+  "name": "Maria Joaquina",
+  "phone": "+258841234567",
+  "email": null,
+  "status": "active",
+  "roles": ["cliente"],
+  "phone_verified_at": "2026-12-08T09:15:00+00:00",
+  "created_at": "2026-12-08T09:15:00+00:00"
+}
+```
+
+### Candidatura de entregador (implementado no commit 1.11)
+
+| Método | Rota | Objectivo |
 |---|---|---|
-| POST | `/auth/register` | Registo de cliente; nunca permitir auto-atribuição de papéis privilegiados |
-| POST | `/auth/login` | Autenticação e emissão de token |
-| POST | `/auth/logout` | Revogar token actual |
-| POST | `/auth/logout-all` | Revogar sessões/tokens, se suportado |
-| GET | `/me` | Perfil e permissões necessárias à UI |
-| POST | `/auth/forgot-password` | Recuperação, se suportada |
-| POST | `/auth/reset-password` | Repor password por fluxo verificado |
+| POST | `/courier/onboarding` | Enviar a candidatura (`multipart/form-data`): `vehicle_type` (`mota`, `bicicleta`, `carro`), `plate` (obrigatória, excepto bicicleta), `document_photo` e `face_photo` (JPG ou PNG, até 5 MB). Máximo 10 envios por hora por conta |
+| GET | `/courier/onboarding` | Estado da própria candidatura (`pending`, `approved`, `rejected` e motivo da rejeição); 404 se não existe |
+
+- Os documentos ficam em disco privado e **nunca** são devolvidos pela API; a resposta só diz `documents_sent: true`.
+- A candidatura não dá o papel `entregador`: este só é atribuído na aprovação pela equipa (commit 1.12). Entregador pendente ou rejeitado não recebe entregas.
+- Segunda candidatura enquanto a primeira está pendente ou aprovada: 409 `onboarding_already_submitted`. Depois de rejeitada, pode reenviar.
 
 ### Cliente e catálogo
 

@@ -50,7 +50,9 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Mobile tokens live 30 days by default; each token also stores its own
+    // expires_at (see App\Services\Auth\TokenIssuer).
+    'expiration' => (int) env('SANCTUM_TOKEN_EXPIRATION', 43200),
 
     /*
     |--------------------------------------------------------------------------

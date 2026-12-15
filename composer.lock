@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "99636956799deb465f274e3533f7b4b4",
+    "content-hash": "52aeb423ef96741d4607a93eee0d4be4",
     "packages": [
         {
             "name": "brick/math",
@@ -3327,6 +3327,100 @@
                 "url": "https://github.com/ramsey/uuid.git",
                 "reference": "4.10.0"
             }
+        },
+        {
+            "name": "spatie/laravel-package-tools",
+            "version": "1.93.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/spatie/laravel-package-tools.git",
+                "reference": "7aeef26bd8d4909bec744dbf47aee7d1395588c1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/spatie/laravel-package-tools/zipball/7aeef26bd8d4909bec744dbf47aee7d1395588c1",
+                "reference": "7aeef26bd8d4909bec744dbf47aee7d1395588c1",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.1",
+                "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Spatie\\LaravelPackageTools\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Tools for creating Laravel packages",
+            "keywords": [
+                "spatie",
+                "laravel-package-tools"
+            ],
+            "time": "2026-09-28T09:16:50+02:00"
+        },
+        {
+            "name": "spatie/laravel-permission",
+            "version": "8.6.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/spatie/laravel-permission.git",
+                "reference": "686d4a498813896fea083faf06787517a8f62151"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/spatie/laravel-permission/zipball/686d4a498813896fea083faf06787517a8f62151",
+                "reference": "686d4a498813896fea083faf06787517a8f62151",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.3",
+                "illuminate/auth": "^12.0|^13.0",
+                "illuminate/container": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "spatie/laravel-package-tools": "^1.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "8.x-dev",
+                    "dev-master": "8.x-dev"
+                },
+                "laravel": {
+                    "providers": [
+                        "Spatie\\Permission\\PermissionServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Spatie\\Permission\\": "src"
+                },
+                "files": [
+                    "src/helpers.php"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Permission handling for Laravel 12 and up",
+            "keywords": [
+                "spatie",
+                "laravel",
+                "permission",
+                "permissions",
+                "roles",
+                "acl",
+                "rbac",
+                "security"
+            ],
+            "time": "2026-12-09T11:29:48+01:00"
         },
         {
             "name": "symfony/clock",
