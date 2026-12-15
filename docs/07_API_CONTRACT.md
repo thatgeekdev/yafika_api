@@ -80,18 +80,47 @@ Públicos (sem sessão), com limite de 120 pedidos por minuto por IP.
 - No menu, produtos esgotados continuam com `is_available: false`; os apagados não aparecem. Produtos sem secção vêm primeiro, numa secção com `id` e `name` nulos.
 - Preços em centavos inteiros (`price_minor`) com `currency`. O preço do menu é **indicativo**: o oficial é recalculado pelo servidor ao criar o pedido.
 
+### Moradas do cliente (implementado nos commits 3.1 e 3.2)
+
+Requer sessão. `GET /me/addresses`, `POST /me/addresses`, `GET|PATCH|DELETE /me/addresses/{id}`.
+
+- Campos: `label`, `neighborhood`, `reference_point` (obrigatório: muitas ruas da Beira não têm nome nem número), `instructions`, `latitude`, `longitude`, `is_default`.
+- O ponto no mapa tem de estar em Moçambique (422 caso contrário).
+- Máximo de 10 moradas por cliente: a 11.ª responde `409 address_limit_reached`.
+- A primeira morada é a predefinida; apagar a predefinida promove a mais recente das restantes.
+- A morada de outro cliente responde `404`, como se não existisse.
+
 ### Outros recursos do cliente (propostos)
 
 | Método | Rota proposta | Objectivo |
 |---|---|---|
 | GET | `/categories` | Categorias globais |
-| GET/POST/PUT/DELETE | `/addresses` | Endereços do utilizador autenticado |
 
-### Cotação e pedidos
+### Cotação (implementado no commit 3.6)
+
+`POST /quotes` (requer sessão, 30 por minuto). Corpo: `store_id`, `address_id`, `items[]` com `product_id`, `quantity` (1–50) e `option_ids[]` opcional. A app **não envia preços**: todos os valores vêm do servidor.
+
+Resposta `201`: `id` (ULID), `items[]` (nome, opções, `unit_price_minor`, `line_total_minor`), `items_subtotal_minor`, `delivery` (`distance_m`, `lines[]`, `adjustment`, `fee_minor`), `total_minor`, `currency`, `expires_at` e `is_expired`. A cotação vale 10 minutos (`DELIVERY_QUOTE_TTL_MINUTES`). A divisão entregador/plataforma nunca sai para o cliente.
+
+`GET /quotes/{id}` devolve a cotação do próprio cliente (outra pessoa: `404`).
+
+| Estado | `error.code` | Quando |
+|---|---|---|
+| 404 | `not_found` | Loja não visível ou morada de outro cliente |
+| 409 | `store_closed` / `store_paused` | Fora do horário / loja pausou pedidos |
+| 409 | `product_unavailable` / `option_unavailable` | Esgotado (`details.product_id` ou `details.option_id`) |
+| 409 | `outside_zone` / `outside_radius` | Morada fora da zona de cobertura / do raio da loja |
+| 409 | `store_without_location` | Loja sem coordenadas, não é possível medir a distância |
+| 422 | `invalid_item` / `invalid_option` | Produto de outra loja, apagado ou inexistente; opção que não é do produto |
+| 422 | `invalid_option_selection` | Falta uma escolha obrigatória ou passou do máximo do grupo |
+| 503 | `pricing_unavailable` | Não há regra de tarifa activa |
+
+Fórmula da tarifa (inteiros, meio arredonda para cima): distância Haversine em metros × factor de correcção, × valor por km, + taxa base, limitada ao mínimo e ao máximo. Os valores são os da regra publicada em `delivery_pricing_rules` (versionada e imutável depois de publicada); a cotação guarda a versão usada.
+
+### Pedidos
 
 | Método | Rota proposta | Objectivo |
 |---|---|---|
-| POST | `/delivery-quotes` | Pedir cotação para carrinho/endereço |
 | POST | `/orders` | Confirmar pedido com cotação válida |
 | GET | `/orders` | Listar pedidos visíveis ao actor |
 | GET | `/orders/{order}` | Detalhe autorizado |

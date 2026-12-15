@@ -97,6 +97,9 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // As datas são escritas em UTC sem fuso: a sessão tem de ser UTC, seja qual for
+            // o fuso configurado no servidor PostgreSQL (senão `timestamptz` guarda o instante errado).
+            'timezone' => 'UTC',
         ],
 
         'sqlsrv' => [
