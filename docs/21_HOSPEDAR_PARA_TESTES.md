@@ -1,0 +1,75 @@
+# Hospedar a API para testes (Laravel Cloud)
+
+Este guia põe a API num ambiente **de teste** na internet, para testar as apps com um APK em poucos telemóveis. Não é um guia de produção: o M-Pesa e o SMS reais ainda não estão escolhidos e os documentos dos entregadores não ficam guardados de forma duradoura.
+
+O fornecedor escolhido para esta fase é o **Laravel Cloud** (plano Starter). Os preços e os nomes dos botões mudam; confirma-os no painel antes de pagar.
+
+## 1. Regras desta fase
+
+- **Só dados fictícios.** Nada de bilhetes de identidade nem fotografias de pessoas reais.
+- **`APP_ENV=staging`**, nunca `production`. Os dados de demonstração recusam-se a correr em produção e o `SMS_DRIVER=log` também.
+- **Contas de demonstração, sem registo.** Com `SMS_DRIVER=log`, o código de verificação só aparece no ficheiro de log do servidor, e quem testa não o recebe. Quem testa entra com as contas de demonstração.
+
+## 2. Criar a aplicação
+
+1. Em `cloud.laravel.com`, cria a conta e escolhe o plano Starter.
+2. Liga o repositório `thatgeekdev/yafika_api` e escolhe a branch a publicar (a de `develop` depois dos merges).
+3. Cria uma base de dados PostgreSQL e liga-a à aplicação.
+4. Confirma que a aplicação tem **o agendador** e **um processo de fila** ligados. A API precisa deles para expirar pedidos, reconciliar pagamentos, expirar ofertas de entrega e enviar notificações.
+
+## 3. Variáveis de ambiente
+
+Define no painel (os valores de `DB_*` vêm da base de dados criada no passo anterior):
+
+```
+APP_NAME=Yafika
+APP_ENV=staging
+APP_DEBUG=false
+APP_KEY=              # gerado com: php artisan key:generate --show (corres no teu computador)
+APP_URL=https://O-ENDERECO-DA-APP
+APP_LOCALE=pt
+APP_DISPLAY_TIMEZONE=Africa/Maputo
+
+QUEUE_CONNECTION=database
+CACHE_STORE=database
+SESSION_DRIVER=database
+LOG_CHANNEL=stack
+LOG_LEVEL=info
+
+SMS_DRIVER=log
+PUSH_DRIVER=log
+PAYMENTS_MPESA_DRIVER=fake
+
+DEMO_PASSWORD=        # escolhe uma palavra-passe forte, só tua
+```
+
+`DEMO_PASSWORD` é obrigatória nesta fase: as contas de operador e de admin de demonstração vão existir na internet, e a palavra-passe `Teste12345` está escrita nos nossos documentos.
+
+## 4. Preparar a base de dados (corres tu)
+
+Na consola da aplicação, por esta ordem:
+
+```bash
+php artisan migrate --force
+php artisan db:seed --class=RolesAndPermissionsSeeder --force
+php artisan db:seed --class=CitySeeder --force
+php artisan db:seed --class=CategorySeeder --force
+php artisan db:seed --class=DemoOperationsSeeder --force
+```
+
+Não uses `php artisan db:seed` sem `--class`. O `DatabaseSeeder` cria um cliente com a palavra-passe `password`.
+
+## 5. Verificar
+
+1. Abre `https://O-ENDERECO-DA-APP/api/v1/health` no browser. Tem de responder.
+2. Importa a colecção do Postman (`docs/postman/`), muda `base_url` para o endereço publicado e corre "Entrar" com a conta de cliente.
+
+## 6. Limites conhecidos
+
+- **Documentos dos entregadores:** o disco `documents` é local. Num ambiente que recria o servidor a cada publicação, os ficheiros perdem-se. Para testes com ficheiros fictícios isto não tem importância; antes de haver dados reais, passa a usar armazenamento S3 compatível (`DOCUMENTS_DISK`).
+- **M-Pesa e SMS:** continuam simulados até serem escolhidos os fornecedores.
+- **Painéis Filament** (`/admin` e `/parceiro`): ainda não existem. Quando existirem, correm nesta mesma aplicação.
+
+## 7. Depois
+
+Para instalar as apps nos telemóveis, ver `docs/APK_DE_TESTE.md` no repositório da app.
