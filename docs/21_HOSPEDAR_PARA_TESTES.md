@@ -64,6 +64,24 @@ Não uses `php artisan db:seed` sem `--class`. O `DatabaseSeeder` cria um client
 1. Abre `https://O-ENDERECO-DA-APP/api/v1/health` no browser. Tem de responder.
 2. Importa a colecção do Postman (`docs/postman/`), muda `base_url` para o endereço publicado e corre "Entrar" com a conta de cliente.
 
+## 5.1 Contas de teste
+
+Criadas por `DemoUsersSeeder` (corre dentro de `DemoOperationsSeeder`; repetir é seguro). Todas usam a palavra-passe de `DEMO_PASSWORD`.
+
+| Conta | Entra com | Para testar |
+|---|---|---|
+| Cliente de Teste | `+258840000001` (app) | pedidos normais |
+| Cliente Dois | `+258840000006` (app) | segundo cliente |
+| Cliente Suspenso | `+258840000007` | login recusado |
+| Cliente Por Verificar | `+258840000012` | número ainda não verificado |
+| Operador de Teste | `operador@yafika.test` (`/admin`) | aprovar entregadores, pedidos |
+| Admin de Teste | `admin@yafika.test` (`/admin`) | suspender contas, tudo |
+| Parceiro de Teste | `parceiro@yafika.test` (`/parceiro`) | dono, várias lojas |
+| Funcionário de Loja | `funcionario@yafika.test` (`/parceiro`) | só a primeira loja |
+| Entregador de Teste | `+258840000005` (app) | aprovado, pode receber entregas |
+| Entregador Pendente | `+258840000010` | aparece em `/admin` para aprovar |
+| Entregador Rejeitado | `+258840000011` | candidatura recusada |
+
 ## 6. Limites conhecidos
 
 - **Documentos dos entregadores:** o disco `documents` é local. Num ambiente que recria o servidor a cada publicação, os ficheiros perdem-se. Para testes com ficheiros fictícios isto não tem importância; antes de haver dados reais, passa a usar armazenamento S3 compatível (`DOCUMENTS_DISK`).
