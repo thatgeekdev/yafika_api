@@ -6,9 +6,14 @@ use App\Enums\RoleName;
 use App\Enums\StoreMemberRole;
 use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasTenants;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -27,7 +32,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'phone', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser, HasTenants
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
@@ -55,6 +60,38 @@ class User extends Authenticatable
             'password' => 'hashed',
             'status' => UserStatus::class,
         ];
+    }
+
+    /**
+     * Quem entra em cada painel. /admin: só a equipa (operador e admin).
+     * /parceiro: só quem pertence a uma loja. Contas suspensas nunca entram.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        if (! $this->isActive()) {
+            return false;
+        }
+
+        return match ($panel->getId()) {
+            'admin' => $this->hasAnyRole(array_map(fn (RoleName $role) => $role->value, RoleName::staff())),
+            'parceiro' => $this->storeMemberships()->exists(),
+            default => false,
+        };
+    }
+
+    /**
+     * As lojas de que esta conta é membro (o painel /parceiro mostra só estas).
+     *
+     * @return Collection<int, Store>
+     */
+    public function getTenants(Panel $panel): Collection
+    {
+        return Store::query()->whereIn('id', $this->storeMemberships()->select('store_id'))->orderBy('name')->get();
+    }
+
+    public function canAccessTenant(Model $tenant): bool
+    {
+        return $tenant instanceof Store && $this->storeMemberships()->where('store_id', $tenant->getKey())->exists();
     }
 
     public function isActive(): bool

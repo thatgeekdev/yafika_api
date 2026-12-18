@@ -6,6 +6,7 @@ use App\Contracts\SmsSender;
 use App\Enums\OtpPurpose;
 use App\Exceptions\ApiException;
 use App\Models\PhoneVerification;
+use App\Services\Sms\FixedCodeSmsSender;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -157,6 +158,13 @@ class PhoneVerificationService
     private function generateCode(): string
     {
         $length = (int) config('otp.length');
+
+        // Servidores de ensaio: código conhecido de todos os testadores (nunca em produção).
+        if (config('otp.sms_driver') === 'fixed') {
+            FixedCodeSmsSender::guard(app()->environment());
+
+            return str_pad(substr((string) config('otp.fixed_code'), 0, $length), $length, '0', STR_PAD_LEFT);
+        }
 
         return str_pad((string) random_int(0, (10 ** $length) - 1), $length, '0', STR_PAD_LEFT);
     }

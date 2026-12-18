@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -22,12 +21,8 @@ class DatabaseSeeder extends Seeder
         ]);
 
         if (app()->environment('local', 'staging')) {
-            $this->call(DemoCatalogSeeder::class);
-
-            User::query()->firstOrCreate(
-                ['phone' => '+258840000001'],
-                ['name' => 'Cliente de Teste', 'password' => 'password', 'phone_verified_at' => now()],
-            );
+            // Catálogo, zona, tarifa e todas as contas de teste (ver DemoUsersSeeder).
+            $this->call(DemoOperationsSeeder::class);
         }
     }
 }
