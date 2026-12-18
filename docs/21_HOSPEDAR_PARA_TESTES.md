@@ -7,7 +7,7 @@ O fornecedor escolhido para esta fase é o **Laravel Cloud** (plano Starter). Os
 ## 1. Regras desta fase
 
 - **Só dados fictícios.** Nada de bilhetes de identidade nem fotografias de pessoas reais.
-- **`APP_ENV=staging`**, nunca `production`. Os dados de demonstração recusam-se a correr em produção e o `SMS_DRIVER=log` também.
+- **`APP_ENV=staging`**, nunca `production`. Nesta branch os seeders de demonstração já não recusam correr em produção; o `SMS_DRIVER=log` e o `fixed` continuam a recusar. **Com seeders de demonstração a correr, as contas de teste existem com a `DEMO_PASSWORD`: define sempre uma forte e nunca uses estes seeders numa base com utilizadores reais.**
 - **Contas de demonstração, sem registo.** Com `SMS_DRIVER=log`, o código de verificação só aparece no ficheiro de log do servidor, e quem testa não o recebe. Por isso, no servidor de testes usa `SMS_DRIVER=fixed`: não envia SMS e o código é sempre o de `OTP_FIXED_CODE` (por omissão `123456`), por isso quem testa também consegue criar contas novas. O driver recusa-se a correr fora de `local` e `staging`.
 
 ## 2. Criar a aplicação

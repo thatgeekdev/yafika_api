@@ -13,7 +13,6 @@ use App\Models\Store;
 use App\Models\StoreCategory;
 use App\Models\StoreHour;
 use Illuminate\Database\Seeder;
-use RuntimeException;
 
 /**
  * Cinco lojas fictícias da Beira para desenvolver e demonstrar a app.
@@ -25,10 +24,6 @@ class DemoCatalogSeeder extends Seeder
 {
     public function run(): void
     {
-        if (app()->environment('production')) {
-            throw new RuntimeException('Os dados de demonstração nunca correm em produção.');
-        }
-
         $this->call([CitySeeder::class, CategorySeeder::class]);
 
         $city = City::query()->where('slug', 'beira')->firstOrFail();

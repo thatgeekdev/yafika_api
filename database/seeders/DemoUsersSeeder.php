@@ -9,7 +9,6 @@ use App\Models\Store;
 use App\Models\StoreMember;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use RuntimeException;
 
 /**
  * Todas as contas de teste, uma por situação que interessa experimentar.
@@ -45,10 +44,6 @@ class DemoUsersSeeder extends Seeder
 
     public function run(): void
     {
-        if (app()->environment('production')) {
-            throw new RuntimeException('Dados de demonstração nunca correm em produção.');
-        }
-
         $this->call(RolesAndPermissionsSeeder::class);
 
         $password = (string) config('app.demo_password');
