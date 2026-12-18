@@ -29,7 +29,7 @@ Resumo do que o plano (`16_PLANO_MVP.md`) já tem feito, do que ficou de fora e 
 
 | Item | Motivo |
 |---|---|
-| Painéis Filament (1.8, 2.4–2.6, 3.4, 3.8, 4.7/4.8, 6.4, 7.x interface) | O pacote não pôde ser instalado neste ambiente. Tudo o que os painéis fariam está exposto como endpoints `/admin/*` e `/partner/*`, com permissões e testes; os painéis serão só interface por cima. |
+| Painéis Filament (2.4–2.6, 3.4, 3.8, 4.7/4.8, 6.4, 7.x interface) | O painel `/admin` já existe (1.8): acesso da equipa, utilizadores, entregadores, pedidos, pagamentos, liquidações e pedidos de ajuda, só leitura excepto suspender/reactivar e aprovar/rejeitar. O `/parceiro` já existe (2.5): multi-loja, dados da loja, horário, pausar pedidos e fila de pedidos; falta o catálogo (2.6). As acções de dinheiro ainda não. Tudo o que os painéis fariam está exposto como endpoints `/admin/*` e `/partner/*`, com permissões e testes; os painéis serão só interface por cima. |
 | Adaptador M-Pesa real (5.4) e pagar com M-Pesa na app (5.10) | O fornecedor de pagamentos ainda não foi escolhido (decisão do dono). Existe o contrato `PaymentGateway`, um fornecedor simulado e numerário. |
 | Fornecedor de SMS | Idem: só há driver de desenvolvimento. O real entra como outro driver. |
 | Push real (FCM) e `firebase_messaging` na app (8.4) | Precisa de projecto Firebase e credenciais. O envio está atrás do contrato `PushSender` (drivers `log` e `array`); o registo de dispositivos e as notificações na base de dados já funcionam. |
