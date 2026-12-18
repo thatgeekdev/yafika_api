@@ -8,7 +8,7 @@ O fornecedor escolhido para esta fase é o **Laravel Cloud** (plano Starter). Os
 
 - **Só dados fictícios.** Nada de bilhetes de identidade nem fotografias de pessoas reais.
 - **`APP_ENV=staging`**, nunca `production`. Os dados de demonstração recusam-se a correr em produção e o `SMS_DRIVER=log` também.
-- **Contas de demonstração, sem registo.** Com `SMS_DRIVER=log`, o código de verificação só aparece no ficheiro de log do servidor, e quem testa não o recebe. Quem testa entra com as contas de demonstração.
+- **Contas de demonstração, sem registo.** Com `SMS_DRIVER=log`, o código de verificação só aparece no ficheiro de log do servidor, e quem testa não o recebe. Por isso, no servidor de testes usa `SMS_DRIVER=fixed`: não envia SMS e o código é sempre o de `OTP_FIXED_CODE` (por omissão `123456`), por isso quem testa também consegue criar contas novas. O driver recusa-se a correr fora de `local` e `staging`.
 
 ## 2. Criar a aplicação
 
@@ -36,7 +36,8 @@ SESSION_DRIVER=database
 LOG_CHANNEL=stack
 LOG_LEVEL=info
 
-SMS_DRIVER=log
+SMS_DRIVER=fixed
+OTP_FIXED_CODE=123456
 PUSH_DRIVER=log
 PAYMENTS_MPESA_DRIVER=fake
 

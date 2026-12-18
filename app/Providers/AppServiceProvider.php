@@ -7,6 +7,7 @@ use App\Contracts\SmsSender;
 use App\Services\Notifications\ArrayPushSender;
 use App\Services\Notifications\LogPushSender;
 use App\Services\Sms\ArraySmsSender;
+use App\Services\Sms\FixedCodeSmsSender;
 use App\Services\Sms\LogSmsSender;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
             return match ($driver) {
                 'log' => new LogSmsSender($app->environment()),
                 'array' => new ArraySmsSender,
+                'fixed' => new FixedCodeSmsSender($app->environment()),
                 default => throw new InvalidArgumentException("Unknown SMS driver [{$driver}]."),
             };
         });

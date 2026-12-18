@@ -36,6 +36,8 @@ return [
     | "log":   writes the message to the "sms" log channel (local development
     |          only; refused in production).
     | "array": keeps messages in memory (automated tests).
+    | "fixed": sends nothing; the code is always OTP_FIXED_CODE. Only for local
+    |          and staging test servers; refused everywhere else.
     |
     | The real provider is still to be chosen (see docs/16_PLANO_MVP.md,
     | decisions before Phase 1). It will be added as another driver.
@@ -43,5 +45,8 @@ return [
     */
 
     'sms_driver' => env('SMS_DRIVER', 'log'),
+
+    // Código usado com SMS_DRIVER=fixed (só staging). Mesmo número de dígitos que OTP_LENGTH.
+    'fixed_code' => env('OTP_FIXED_CODE', '123456'),
 
 ];
