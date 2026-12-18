@@ -68,7 +68,7 @@ Não uses `php artisan db:seed` sem `--class`. O `DatabaseSeeder` cria um client
 
 - **Documentos dos entregadores:** o disco `documents` é local. Num ambiente que recria o servidor a cada publicação, os ficheiros perdem-se. Para testes com ficheiros fictícios isto não tem importância; antes de haver dados reais, passa a usar armazenamento S3 compatível (`DOCUMENTS_DISK`).
 - **M-Pesa e SMS:** continuam simulados até serem escolhidos os fornecedores.
-- **Painéis Filament** (`/admin` e `/parceiro`): ainda não existem. Quando existirem, correm nesta mesma aplicação.
+- **Painel `/admin`** (Filament): corre nesta mesma aplicação, em `https://O-ENDERECO-DA-APP/admin`. Entra-se com e-mail e palavra-passe; só contas `operador` e `admin` activas entram. Depois dos seeders, as contas de teste são `operador@yafika.test` e `admin@yafika.test`, com a palavra-passe definida em `DEMO_PASSWORD` (usa uma forte). O painel `/parceiro` ainda não existe.
 
 ## 7. Depois
 

@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "yafika/backend",
     "type": "project",
-    "description": "Yafika Delivery Market \u2014 API REST e pain\u00e9is de administra\u00e7\u00e3o.",
+    "description": "Yafika Delivery Market — API REST e painéis de administração.",
     "keywords": [
         "yafika",
         "delivery",
@@ -104,9 +104,9 @@
     "prefer-stable": true,
     "scripts-descriptions": {
         "test": "Corre os testes (Pest).",
-        "lint": "Formata o c\u00f3digo (Pint).",
-        "lint:check": "Verifica a formata\u00e7\u00e3o sem alterar ficheiros.",
-        "analyse": "An\u00e1lise est\u00e1tica (Larastan).",
-        "check": "Formata\u00e7\u00e3o + an\u00e1lise + testes (o mesmo que o CI)."
+        "lint": "Formata o código (Pint).",
+        "lint:check": "Verifica a formatação sem alterar ficheiros.",
+        "analyse": "Análise estática (Larastan).",
+        "check": "Formatação + análise + testes (o mesmo que o CI)."
     }
 }

@@ -6,6 +6,8 @@ use App\Enums\RoleName;
 use App\Enums\StoreMemberRole;
 use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,7 +29,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'phone', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
@@ -55,6 +57,23 @@ class User extends Authenticatable
             'password' => 'hashed',
             'status' => UserStatus::class,
         ];
+    }
+
+    /**
+     * Quem entra em cada painel. /admin: só a equipa (operador e admin).
+     * /parceiro: só quem pertence a uma loja. Contas suspensas nunca entram.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        if (! $this->isActive()) {
+            return false;
+        }
+
+        return match ($panel->getId()) {
+            'admin' => $this->hasAnyRole(array_map(fn (RoleName $role) => $role->value, RoleName::staff())),
+            'parceiro' => $this->storeMemberships()->exists(),
+            default => false,
+        };
     }
 
     public function isActive(): bool

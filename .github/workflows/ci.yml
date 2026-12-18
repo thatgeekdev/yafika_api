@@ -30,7 +30,7 @@ jobs:
         env:
           POSTGRES_DB: yafika_test
           POSTGRES_USER: yafika
-          POSTGRES_PASSWORD: Password!23
+          POSTGRES_PASSWORD: yafika
         ports:
           - 5432:5432
         options: >-
@@ -45,7 +45,7 @@ jobs:
       DB_PORT: 5432
       DB_DATABASE: yafika_test
       DB_USERNAME: yafika
-      DB_PASSWORD: Password!23
+      DB_PASSWORD: yafika
 
     steps:
       - uses: actions/checkout@v4

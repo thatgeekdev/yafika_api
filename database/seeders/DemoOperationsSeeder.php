@@ -65,8 +65,8 @@ class DemoOperationsSeeder extends Seeder
         Partner::query()->whereNull('commission_bps')->update(['commission_bps' => 1000]);
 
         $this->user('+258840000001', 'Cliente de Teste', $password, RoleName::Cliente);
-        $operator = $this->user('+258840000002', 'Operador de Teste', $password, RoleName::Operador);
-        $this->user('+258840000003', 'Admin de Teste', $password, RoleName::Admin);
+        $operator = $this->user('+258840000002', 'Operador de Teste', $password, RoleName::Operador, 'operador@yafika.test');
+        $this->user('+258840000003', 'Admin de Teste', $password, RoleName::Admin, 'admin@yafika.test');
         $partner = $this->user('+258840000004', 'Parceiro de Teste', $password, null);
         $courier = $this->user('+258840000005', 'Entregador de Teste', $password, RoleName::Entregador);
 
@@ -89,13 +89,17 @@ class DemoOperationsSeeder extends Seeder
         }
     }
 
-    private function user(string $phone, string $name, string $password, ?RoleName $role): User
+    private function user(string $phone, string $name, string $password, ?RoleName $role, ?string $email = null): User
     {
         $user = User::query()->where('phone', $phone)->first();
 
         if ($user === null) {
-            $user = new User(['name' => $name, 'phone' => $phone, 'password' => $password]);
+            $user = new User(['name' => $name, 'phone' => $phone, 'email' => $email, 'password' => $password]);
             $user->forceFill(['phone_verified_at' => now()])->save();
+        }
+
+        if ($email !== null && $user->email === null) {
+            $user->forceFill(['email' => $email])->save();
         }
 
         if ($role !== null && ! $user->hasRole($role->value)) {
