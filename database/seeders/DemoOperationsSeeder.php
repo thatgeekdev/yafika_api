@@ -67,7 +67,7 @@ class DemoOperationsSeeder extends Seeder
         $this->user('+258840000001', 'Cliente de Teste', $password, RoleName::Cliente);
         $operator = $this->user('+258840000002', 'Operador de Teste', $password, RoleName::Operador, 'operador@yafika.test');
         $this->user('+258840000003', 'Admin de Teste', $password, RoleName::Admin, 'admin@yafika.test');
-        $partner = $this->user('+258840000004', 'Parceiro de Teste', $password, null);
+        $partner = $this->user('+258840000004', 'Parceiro de Teste', $password, null, 'parceiro@yafika.test');
         $courier = $this->user('+258840000005', 'Entregador de Teste', $password, RoleName::Entregador);
 
         $store = Store::query()->orderBy('id')->firstOrFail();
