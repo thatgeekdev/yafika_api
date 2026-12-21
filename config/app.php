@@ -154,4 +154,14 @@ return [
 
     'demo_password' => env('DEMO_PASSWORD', 'Teste12345'),
 
+    /*
+    | Páginas legais públicas (/privacidade, /termos, /eliminar-conta).
+    | SUPPORT_EMAIL aparece nas páginas como contacto; se estiver vazio, a linha não aparece.
+    */
+
+    'company_name' => env('COMPANY_NAME', 'Yafika Delivery Market'),
+    'support_email' => env('SUPPORT_EMAIL'),
+    'support_phone' => env('SUPPORT_PHONE'),
+    'legal_updated_at' => '21 de dezembro de 2026',
+
 ];
