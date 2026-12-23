@@ -78,7 +78,7 @@ it('never settles the same ledger entry twice', function () {
 it('only accepts a finished week that starts on a Monday', function () {
     $this->postJson('/api/v1/admin/settlements', ['kind' => 'store', 'week_start' => '2026-12-08'])
         ->assertStatus(422)->assertJsonPath('error.code', 'invalid_period');
-    $this->postJson('/api/v1/admin/settlements', ['kind' => 'store', 'week_start' => '2026-12-14'])
+    $this->postJson('/api/v1/admin/settlements', ['kind' => 'store', 'week_start' => now('Africa/Maputo')->startOfWeek()->toDateString()])
         ->assertStatus(422)->assertJsonPath('error.code', 'period_not_finished');
     $this->postJson('/api/v1/admin/settlements', ['kind' => 'other', 'week_start' => SETTLED_WEEK])->assertStatus(422);
 });
