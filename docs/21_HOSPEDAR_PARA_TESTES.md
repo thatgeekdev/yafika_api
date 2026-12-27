@@ -92,3 +92,18 @@ Criadas por `DemoUsersSeeder` (corre dentro de `DemoOperationsSeeder`; repetir �
 ## 7. Depois
 
 Para instalar as apps nos telemóveis, ver `docs/APK_DE_TESTE.md` no repositório da app.
+
+## SMS reais com o eSMS Africa
+
+Em vez do código fixo, o servidor pode enviar SMS verdadeiros pelo eSMS Africa (https://sms.esmsafrica.io). Variáveis de ambiente:
+
+```
+SMS_DRIVER=esms
+ESMS_API_KEY=esms_test_...   # chave em Developers > API Keys; nunca no repositório
+ESMS_SENDER_ID=              # só depois de o remetente estar aprovado
+```
+
+- Chave `esms_test_`: não envia SMS nem gasta saldo; serve para confirmar que a ligação funciona. Para o cliente receber o código no telemóvel é preciso uma chave `esms_live_`.
+- Sem `ESMS_SENDER_ID`, a mensagem sai com o remetente por omissão do fornecedor. Um remetente próprio ("Yafika") tem de ser registado junto dos operadores, o que pode demorar.
+- Se o fornecedor recusar o envio (saldo, remetente não aprovado, limite), a API regista só o código de erro, sem número nem texto, e o pedido falha.
+- Este driver pode correr em produção. `fixed` e `log` continuam a recusar-se.

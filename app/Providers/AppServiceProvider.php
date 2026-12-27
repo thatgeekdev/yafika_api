@@ -7,6 +7,7 @@ use App\Contracts\SmsSender;
 use App\Services\Notifications\ArrayPushSender;
 use App\Services\Notifications\LogPushSender;
 use App\Services\Sms\ArraySmsSender;
+use App\Services\Sms\EsmsAfricaSmsSender;
 use App\Services\Sms\FixedCodeSmsSender;
 use App\Services\Sms\LogSmsSender;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -30,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
                 'log' => new LogSmsSender($app->environment()),
                 'array' => new ArraySmsSender,
                 'fixed' => new FixedCodeSmsSender($app->environment()),
+                'esms' => new EsmsAfricaSmsSender(
+                    (string) config('services.esms.key'),
+                    (string) config('services.esms.base_url'),
+                    config('services.esms.sender_id'),
+                ),
                 default => throw new InvalidArgumentException("Unknown SMS driver [{$driver}]."),
             };
         });

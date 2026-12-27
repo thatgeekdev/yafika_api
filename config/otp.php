@@ -38,9 +38,7 @@ return [
     | "array": keeps messages in memory (automated tests).
     | "fixed": sends nothing; the code is always OTP_FIXED_CODE. Only for local
     |          and staging test servers; refused everywhere else.
-    |
-    | The real provider is still to be chosen (see docs/16_PLANO_MVP.md,
-    | decisions before Phase 1). It will be added as another driver.
+    | "esms":  envio real pelo eSMS Africa (ESMS_API_KEY, ESMS_SENDER_ID opcional).
     |
     */
 
