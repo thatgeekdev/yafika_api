@@ -63,7 +63,19 @@ Para mudar o contorno, em `/admin` → **Zonas de entrega**: desenha a zona em g
 
 Os valores da tarifa são decisão comercial tua; o código não traz nenhum.
 
-## 5. O que ainda não está pronto para produção
+## 5. Parceiros e lojas
+
+Tudo em `/admin`, pelo administrador.
+
+1. **O parceiro cria conta na app Yafika** (telefone, SMS e palavra-passe), como qualquer cliente.
+2. Em **Pessoas → Utilizadores**, define o **e-mail** dessa conta. O e-mail e a palavra-passe da app são o login de `/parceiro`.
+3. Em **Pessoas → Parceiros → Novo parceiro**: nome da empresa, NUIT, estado "Activo". A comissão fica vazia até haver acordo comercial.
+4. Em **Pessoas → Lojas → Nova loja**: parceiro, cidade, nome, morada, latitude e longitude (clica com o botão direito na loja no Google Maps), categorias, e marca "Publicada". Sem coordenadas a loja não pode ser publicada, porque o preço da entrega depende delas.
+5. Na página da loja, em **Quem gere esta loja → Adicionar pessoa**: o telefone da conta do passo 1, papel "Dono". A conta recebe o papel de parceiro e já pode entrar em `/parceiro`.
+
+O parceiro entra em `/parceiro`, pode mudar a palavra-passe no seu perfil e define o horário da loja. Uma loja só aparece aos clientes se estiver publicada, o parceiro estiver activo e a cidade estiver activa.
+
+## 6. O que ainda não está pronto para produção
 
 - **Pagamentos electrónicos (M-Pesa):** o fornecedor ainda não foi escolhido. Com `PAYMENTS_MPESA_DRIVER` vazio, os métodos electrónicos ficam indisponíveis. Não uses `fake` em produção.
 - **Documentos dos entregadores:** ficam no disco local do servidor. Em Laravel Cloud, esse disco não é duradouro: liga um bucket de objectos (`FILESYSTEM_DISK=s3` e as variáveis `AWS_*` do bucket) antes de aprovares entregadores.
