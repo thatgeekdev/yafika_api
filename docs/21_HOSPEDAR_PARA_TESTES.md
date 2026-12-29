@@ -107,3 +107,18 @@ ESMS_SENDER_ID=              # só depois de o remetente estar aprovado
 - Sem `ESMS_SENDER_ID`, a mensagem sai com o remetente por omissão do fornecedor. Um remetente próprio ("Yafika") tem de ser registado junto dos operadores, o que pode demorar.
 - Se o fornecedor recusar o envio (saldo, remetente não aprovado, limite), a API regista só o código de erro, sem número nem texto, e o pedido falha.
 - Este driver pode correr em produção. `fixed` e `log` continuam a recusar-se.
+
+## SMS reais com a MozeSMS
+
+```
+SMS_DRIVER=mozesms
+MOZESMS_API_KEY=...        # painel da MozeSMS; nunca no repositório
+MOZESMS_API_SECRET=...
+MOZESMS_SENDER_ID=         # vazio = remetente por omissão da conta
+```
+
+- Cada pedido vai para `POST https://api.mozesms.com/sms/send`, com os cabeçalhos `X-API-Key` e `X-API-Secret`. O número segue com o indicativo e sem `+` (ex.: `258841234567`).
+- Cada SMS tem até 160 caracteres. A mensagem do código é curta e cabe num só.
+- Um remetente próprio (`MOZESMS_SENDER_ID`) tem de estar aprovado pela MozeSMS; até lá, deixa vazio.
+- Se a MozeSMS recusar o envio (créditos, limite, parâmetros), a API regista só o estado HTTP, sem número nem texto, e o pedido falha.
+- Este driver pode correr em produção. `fixed` e `log` continuam a recusar-se.

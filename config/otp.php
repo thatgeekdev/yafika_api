@@ -39,6 +39,7 @@ return [
     | "fixed": sends nothing; the code is always OTP_FIXED_CODE. Only for local
     |          and staging test servers; refused everywhere else.
     | "esms":  envio real pelo eSMS Africa (ESMS_API_KEY, ESMS_SENDER_ID opcional).
+    | "mozesms": envio real pela MozeSMS (MOZESMS_API_KEY, MOZESMS_API_SECRET).
     |
     */
 

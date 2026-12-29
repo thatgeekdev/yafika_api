@@ -10,6 +10,7 @@ use App\Services\Sms\ArraySmsSender;
 use App\Services\Sms\EsmsAfricaSmsSender;
 use App\Services\Sms\FixedCodeSmsSender;
 use App\Services\Sms\LogSmsSender;
+use App\Services\Sms\MozeSmsSender;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -35,6 +36,12 @@ class AppServiceProvider extends ServiceProvider
                     (string) config('services.esms.key'),
                     (string) config('services.esms.base_url'),
                     config('services.esms.sender_id'),
+                ),
+                'mozesms' => new MozeSmsSender(
+                    (string) config('services.mozesms.key'),
+                    (string) config('services.mozesms.secret'),
+                    (string) config('services.mozesms.base_url'),
+                    config('services.mozesms.sender_id'),
                 ),
                 default => throw new InvalidArgumentException("Unknown SMS driver [{$driver}]."),
             };
