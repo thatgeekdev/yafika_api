@@ -21,6 +21,14 @@ return [
         'sender_id' => env('ESMS_SENDER_ID'),
     ],
 
+    // SMS_DRIVER=mozesms. Chave e segredo no painel da MozeSMS; nunca no repositório.
+    'mozesms' => [
+        'key' => env('MOZESMS_API_KEY'),
+        'secret' => env('MOZESMS_API_SECRET'),
+        'base_url' => env('MOZESMS_BASE_URL', 'https://api.mozesms.com'),
+        'sender_id' => env('MOZESMS_SENDER_ID'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
