@@ -24,8 +24,17 @@ class ProductPolicy
         return $user->roleInStore($product->store) !== null;
     }
 
-    public function create(User $user, Store $store): bool
+    /**
+     * Com a loja, decide para essa loja. Sem ela (verificação genérica do painel,
+     * que só pergunta "pode criar produtos?") basta ser membro de alguma loja;
+     * a loja concreta é sempre confirmada em seguida pelo recurso do painel.
+     */
+    public function create(User $user, ?Store $store = null): bool
     {
+        if ($store === null) {
+            return $user->storeMemberships()->exists();
+        }
+
         return $user->roleInStore($store) !== null && $this->writable($store);
     }
 

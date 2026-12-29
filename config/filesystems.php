@@ -16,6 +16,15 @@ return [
     'default' => env('FILESYSTEM_DISK', 'local'),
 
     /*
+    | Onde ficam as fotos do catálogo (produtos e logótipos), que são públicas.
+    | O disco "public" é local: numa hospedagem sem disco persistente as fotos
+    | perdem-se a cada deploy. Por isso o envio de fotos pelo painel só se liga
+    | com MEDIA_UPLOADS=true, depois de apontar MEDIA_DISK para um disco durável.
+    */
+    'media_disk' => env('MEDIA_DISK', 'public'),
+    'media_uploads' => (bool) env('MEDIA_UPLOADS', false),
+
+    /*
     |--------------------------------------------------------------------------
     | Disco de documentos privados
     |--------------------------------------------------------------------------
