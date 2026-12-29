@@ -28,6 +28,7 @@ class ParceiroPanelProvider extends PanelProvider
             ->id('parceiro')
             ->path('parceiro')
             ->login()
+            ->profile()
             ->brandName('Yafika Parceiros')
             ->tenant(Store::class, slugAttribute: 'slug')
             ->tenantProfile(EditStoreProfile::class)
