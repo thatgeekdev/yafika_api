@@ -13,6 +13,7 @@ use App\Models\Delivery;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\Admin\AuditLogger;
+use App\Services\DirectPayments\DirectPaymentService;
 use App\Services\Ledger\LedgerPostingService;
 use App\Services\Orders\OrderTransitionService;
 use App\Services\Payments\PaymentSettlementService;
@@ -34,6 +35,7 @@ class DeliveryCompletionService
         private readonly PaymentSettlementService $payments,
         private readonly LedgerPostingService $ledger,
         private readonly AuditLogger $audit,
+        private readonly DirectPaymentService $direct,
     ) {}
 
     public function complete(User $courier, int $deliveryId, string $code): Delivery
@@ -64,7 +66,7 @@ class DeliveryCompletionService
             }
 
             $this->deliveries->apply($delivery, DeliveryStatus::Delivered);
-            $this->settle($delivery);
+            $this->settle($delivery, $courier);
 
             return ['ok' => $delivery->id];
         });
@@ -152,11 +154,14 @@ class DeliveryCompletionService
     /**
      * Pedido concluído e, se era em numerário, pago.
      */
-    private function settle(Delivery $delivery): void
+    private function settle(Delivery $delivery, User $courier): void
     {
         $order = $delivery->order;
 
         $this->orders->transition($order, OrderStatus::Completed, OrderActor::System);
+
+        // Pagamento directo: a taxa de entrega foi cobrada ao cliente, emite-se o comprovativo.
+        $this->direct->confirmDelivery($order, $courier);
 
         if ($order->payment_method === PaymentMethod::Cash) {
             $payment = Payment::query()

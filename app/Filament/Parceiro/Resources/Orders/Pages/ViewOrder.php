@@ -4,9 +4,12 @@ namespace App\Filament\Parceiro\Resources\Orders\Pages;
 
 use App\Enums\OrderActor;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentPartKind;
+use App\Enums\PaymentPartStatus;
 use App\Exceptions\ApiException;
 use App\Filament\Parceiro\Resources\Orders\OrderResource;
 use App\Models\Order;
+use App\Services\DirectPayments\DirectPaymentService;
 use App\Services\Orders\OrderTransitionService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -24,7 +27,21 @@ class ViewOrder extends ViewRecord
     {
         $when = fn (OrderStatus $status) => fn (Order $record) => $record->status === $status;
 
+        $submitted = fn (Order $record): bool => $record->isDirectPayment()
+            && $record->status === OrderStatus::PendingPartner
+            && $record->paymentParts()->where('kind', PaymentPartKind::Products->value)->where('status', PaymentPartStatus::Submitted->value)->exists();
+
         return [
+            Action::make('confirmPayment')->label('Recebi o pagamento')->color('success')->icon('heroicon-o-banknotes')
+                ->visible($submitted)
+                ->requiresConfirmation()
+                ->modalHeading('Confirmar que recebeu o dinheiro?')
+                ->modalDescription('Confira no seu M-Pesa a referência e o valor dos produtos. Ao confirmar, é emitido o comprovativo e pode aceitar o pedido.')
+                ->action(fn (Order $record) => $this->payment(fn () => app(DirectPaymentService::class)->confirmProducts(auth()->user(), $record), 'Pagamento confirmado. Já pode aceitar o pedido.')),
+            Action::make('paymentNotFound')->label('Não recebi')->color('danger')->icon('heroicon-o-exclamation-triangle')
+                ->visible($submitted)
+                ->schema([Textarea::make('note')->label('O que o cliente deve fazer (ele vê isto)')->default('Confirme a referência do M-Pesa e envie de novo.')->required()->maxLength(200)])
+                ->action(fn (Order $record, array $data) => $this->payment(fn () => app(DirectPaymentService::class)->rejectProducts(auth()->user(), $record, (string) $data['note']), 'O cliente foi avisado para corrigir a referência.')),
             Action::make('accept')->label('Aceitar')->color('success')->icon('heroicon-o-check')
                 ->visible($when(OrderStatus::PendingPartner))
                 ->schema([TextInput::make('minutes')->label('Tempo de preparação (minutos)')->numeric()->minValue(1)->maxValue(240)->required()])
@@ -40,6 +57,20 @@ class ViewOrder extends ViewRecord
                 ->visible($when(OrderStatus::Preparing))
                 ->action(fn (Order $record) => $this->move($record, OrderStatus::ReadyForPickup, null, [], 'Pedido pronto.')),
         ];
+    }
+
+    private function payment(callable $run, string $done): void
+    {
+        try {
+            $run();
+        } catch (AuthorizationException|ApiException $e) {
+            Notification::make()->title($e->getMessage())->danger()->send();
+
+            return;
+        }
+
+        $this->record->refresh();
+        Notification::make()->title($done)->success()->send();
     }
 
     /**

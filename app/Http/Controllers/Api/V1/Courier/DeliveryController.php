@@ -102,7 +102,13 @@ class DeliveryController extends CourierController
             // O contacto do cliente só existe enquanto a entrega está activa.
             'customer' => $active ? ['name' => $order->customer->name, 'phone' => $order->customer->phone] : null,
             'courier_amount_minor' => $order->courier_amount_minor,
-            'collect_cash_minor' => $order->payment_method->value === 'cash' ? $order->total_minor : 0,
+            'collect_cash_minor' => match ($order->payment_method->value) {
+                'cash' => $order->total_minor,
+                'direct' => $order->delivery_fee_minor,
+                default => 0,
+            },
+            // Pagamento directo: os produtos já foram pagos à loja; só se cobra a entrega.
+            'collect_scope' => $order->payment_method->value === 'direct' ? 'delivery_only' : ($order->payment_method->value === 'cash' ? 'total' : 'none'),
             'currency' => $order->currency,
             'assigned_at' => $delivery->assigned_at?->toIso8601String(),
             'picked_up_at' => $delivery->picked_up_at?->toIso8601String(),

@@ -6,6 +6,8 @@ enum PaymentMethod: string
 {
     case Cash = 'cash';
     case Mpesa = 'mpesa';
+    /** Pagamento directo: produtos à loja (M-Pesa, confirmado por ela) e entrega em numerário ao entregador. */
+    case Direct = 'direct';
 
     /**
      * @return list<string>

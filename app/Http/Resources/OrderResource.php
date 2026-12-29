@@ -2,8 +2,11 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentPartKind;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
+use App\Models\PaymentPart;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -41,6 +44,29 @@ class OrderResource extends JsonResource
             ])->all()),
             // A tentativa de pagamento mais recente (para o ecrã "confirme no seu telemóvel").
             'payment' => $this->whenLoaded('latestPayment', fn () => $this->latestPayment === null ? null : (new PaymentResource($this->latestPayment))->resolve()),
+            // Pagamento directo: o que se paga a quem, em que estado, e os comprovativos.
+            'payment_split' => $this->when(
+                $this->payment_method === PaymentMethod::Direct && $this->relationLoaded('paymentParts') && $this->relationLoaded('store'),
+                fn () => [
+                    'pay_to' => [
+                        'store_name' => $this->store->name,
+                        'mpesa_number' => $this->store->mpesa_number,
+                        'mpesa_holder' => $this->store->mpesa_holder,
+                    ],
+                    'parts' => $this->paymentParts->map(fn (PaymentPart $p) => [
+                        'kind' => $p->kind->value,
+                        'label' => $p->kind === PaymentPartKind::Products ? 'Produtos, pagos à loja' : 'Entrega, paga ao entregador',
+                        'payee' => $p->kind === PaymentPartKind::Products ? $this->store->name : 'Entregador',
+                        'method' => $p->method,
+                        'amount_minor' => $p->amount_minor,
+                        'status' => $p->status->value,
+                        'reference' => $p->reference,
+                        'rejection_note' => $p->rejection_note,
+                        'confirmed_at' => $p->confirmed_at?->toIso8601String(),
+                        'receipt_number' => $p->receipt?->number,
+                    ])->all(),
+                ],
+            ),
             'items_subtotal_minor' => $this->items_subtotal_minor,
             'delivery_fee_minor' => $this->delivery_fee_minor,
             'total_minor' => $this->total_minor,

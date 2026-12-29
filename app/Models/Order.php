@@ -127,6 +127,27 @@ class Order extends Model
     }
 
     /**
+     * @return HasMany<PaymentPart, $this>
+     */
+    public function paymentParts(): HasMany
+    {
+        return $this->hasMany(PaymentPart::class)->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Receipt, $this>
+     */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(Receipt::class)->orderBy('id');
+    }
+
+    public function isDirectPayment(): bool
+    {
+        return $this->payment_method === PaymentMethod::Direct;
+    }
+
+    /**
      * @return HasOne<Payment, $this>
      */
     public function latestPayment(): HasOne

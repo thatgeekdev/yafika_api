@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\User;
 use App\Services\Delivery\DeliveryService;
+use App\Services\DirectPayments\DirectPaymentService;
 use App\Services\Notifications\NotificationService;
 use Illuminate\Support\Facades\DB;
 
@@ -26,6 +27,7 @@ class OrderTransitionService
         private readonly OrderStateMachine $machine,
         private readonly DeliveryService $deliveries,
         private readonly NotificationService $notifications,
+        private readonly DirectPaymentService $direct,
     ) {}
 
     /**
@@ -56,6 +58,10 @@ class OrderTransitionService
                     409,
                     ['from' => $from->value, 'to' => $to->value],
                 );
+            }
+
+            if ($to === OrderStatus::Accepted) {
+                $this->direct->assertCanAccept($locked);
             }
 
             $reason = $reason !== null ? trim($reason) : null;

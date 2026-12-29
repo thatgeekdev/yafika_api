@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Filament\Parceiro\Resources\Orders\Pages\ListOrders;
 use App\Filament\Parceiro\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Support\Painel;
+use App\Filament\Support\PaymentSplit;
 use App\Models\Order;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -91,6 +92,7 @@ class OrderResource extends Resource
                 TextEntry::make('items_subtotal_minor')->label('Produtos')->formatStateUsing(fn ($s) => Painel::mt((int) $s)),
                 TextEntry::make('customer_notes')->label('Nota do cliente')->placeholder('—')->columnSpanFull(),
             ]),
+            PaymentSplit::section(),
             Section::make('Itens')->schema([
                 TextEntry::make('items_text')->hiddenLabel()->state(
                     fn (Order $record) => $record->items->map(fn ($item) => $item->quantity.' × '.$item->name.' — '.Painel::mt($item->line_total_minor))->implode("\n"),

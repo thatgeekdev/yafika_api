@@ -63,7 +63,13 @@ class OfferController extends CourierController
             'courier_amount_minor' => $order->courier_amount_minor,
             'currency' => $order->currency,
             'payment_method' => $order->payment_method->value,
-            'collect_cash_minor' => $order->payment_method->value === 'cash' ? $order->total_minor : 0,
+            'collect_cash_minor' => match ($order->payment_method->value) {
+                'cash' => $order->total_minor,
+                'direct' => $order->delivery_fee_minor,
+                default => 0,
+            },
+            // Pagamento directo: os produtos já foram pagos à loja; só se cobra a entrega.
+            'collect_scope' => $order->payment_method->value === 'direct' ? 'delivery_only' : ($order->payment_method->value === 'cash' ? 'total' : 'none'),
         ];
     }
 }

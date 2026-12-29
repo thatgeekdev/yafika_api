@@ -83,6 +83,17 @@ class StoreResource extends ReadOnlyResource
                             }
                         },
                     ]),
+                TextInput::make('mpesa_number')->label('Número M-Pesa para receber')->tel()->maxLength(20)
+                    ->helperText('Os clientes pagam os produtos a este número. Sem ele, a loja não aceita o pagamento directo.')
+                    ->rules([
+                        fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                            if (filled($value) && PhoneNumber::normalize((string) $value) === null) {
+                                $fail('Indique um número de Moçambique válido.');
+                            }
+                        },
+                    ]),
+                TextInput::make('mpesa_holder')->label('Nome na conta M-Pesa')->maxLength(120)
+                    ->helperText('O cliente vê este nome ao pagar, para confirmar que é a loja certa.'),
                 Select::make('categories')->label('Categorias')
                     ->options(fn (): array => Category::query()->orderBy('sort_order')->orderBy('name')->pluck('name', 'id')->all())
                     ->multiple()->preload()
@@ -189,6 +200,8 @@ class StoreResource extends ReadOnlyResource
             'longitude' => $longitude === null ? null : number_format($longitude, 6, '.', ''),
             'max_delivery_radius_m' => filled($data['max_radius_km'] ?? null) ? DecimalInput::toScaled((string) $data['max_radius_km'], 3) : null,
             'phone' => filled($data['phone'] ?? null) ? PhoneNumber::normalize((string) $data['phone']) : null,
+            'mpesa_number' => filled($data['mpesa_number'] ?? null) ? PhoneNumber::normalize((string) $data['mpesa_number']) : null,
+            'mpesa_holder' => filled($data['mpesa_holder'] ?? null) ? trim((string) $data['mpesa_holder']) : null,
             'is_published' => (bool) ($data['is_published'] ?? false),
             'is_paused' => (bool) ($data['is_paused'] ?? false),
         ];
