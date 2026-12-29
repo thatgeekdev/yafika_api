@@ -84,7 +84,17 @@ O parceiro entra em `/parceiro`, pode mudar a palavra-passe no seu perfil e defi
 
 **Fotos.** O envio de fotos está desligado por omissão (`MEDIA_UPLOADS=false`), porque o disco local não é duradouro: a cada deploy as fotos perder-se-iam. Para o ligar, configura um bucket de objectos (que exige instalar o pacote `league/flysystem-aws-s3-v3`, com a tua autorização), aponta `MEDIA_DISK` para esse disco e põe `MEDIA_UPLOADS=true`. Sem fotos, a app mostra um espaço reservado.
 
-## 7. O que ainda não está pronto para produção
+## 7. Despacho de entregas (`/admin` → Operação → Despacho)
+
+Quando um pedido fica pronto e pago/confirmado, a entrega aparece em **Por atribuir** (o menu mostra o número de entregas à espera; a vermelho passados 10 minutos).
+
+1. Escolhe o entregador na lista (só aparecem os aprovados, online e livres, ordenados pela distância à loja).
+2. Carrega em **Oferecer entrega**. O entregador recebe a oferta na app e tem o tempo configurado nas definições para aceitar.
+3. A entrega passa para **Oferta enviada**. Se ele recusar ou o tempo acabar, volta a **Por atribuir**.
+
+A página actualiza sozinha a cada 10 segundos. Perfis com a permissão `deliveries.dispatch` (admin e operador). A notificação ao entregador é registada no sistema; o alerta push no telemóvel só existirá quando se configurar o FCM.
+
+## 8. O que ainda não está pronto para produção
 
 - **Pagamentos electrónicos (M-Pesa):** o fornecedor ainda não foi escolhido. Com `PAYMENTS_MPESA_DRIVER` vazio, os métodos electrónicos ficam indisponíveis. Não uses `fake` em produção.
 - **Documentos dos entregadores:** ficam no disco local do servidor. Em Laravel Cloud, esse disco não é duradouro: liga um bucket de objectos (`FILESYSTEM_DISK=s3` e as variáveis `AWS_*` do bucket) antes de aprovares entregadores.
