@@ -75,7 +75,16 @@ Tudo em `/admin`, pelo administrador.
 
 O parceiro entra em `/parceiro`, pode mudar a palavra-passe no seu perfil e define o horário da loja. Uma loja só aparece aos clientes se estiver publicada, o parceiro estiver activo e a cidade estiver activa.
 
-## 6. O que ainda não está pronto para produção
+## 6. Catálogo da loja (feito pelo parceiro em `/parceiro`)
+
+1. **Secções do menu:** cria as secções (Pratos, Bebidas…). É por elas que o cliente navega.
+2. **Produtos → Novo produto:** nome, preço em meticais (por exemplo 350 ou 350,50), secção, descrição e ordem. Depois de criar, o ecrã abre o produto para juntar **opções** (tamanho, extras): cada grupo diz quantas escolhas o cliente tem de fazer (mínimo e máximo) e cada opção pode somar um acréscimo ao preço.
+3. **Marcar esgotado:** o botão na lista de produtos tira o produto da compra na app de imediato; "Voltar a disponível" repõe-no.
+4. Os funcionários criam e editam; só o dono apaga produtos.
+
+**Fotos.** O envio de fotos está desligado por omissão (`MEDIA_UPLOADS=false`), porque o disco local não é duradouro: a cada deploy as fotos perder-se-iam. Para o ligar, configura um bucket de objectos (que exige instalar o pacote `league/flysystem-aws-s3-v3`, com a tua autorização), aponta `MEDIA_DISK` para esse disco e põe `MEDIA_UPLOADS=true`. Sem fotos, a app mostra um espaço reservado.
+
+## 7. O que ainda não está pronto para produção
 
 - **Pagamentos electrónicos (M-Pesa):** o fornecedor ainda não foi escolhido. Com `PAYMENTS_MPESA_DRIVER` vazio, os métodos electrónicos ficam indisponíveis. Não uses `fake` em produção.
 - **Documentos dos entregadores:** ficam no disco local do servidor. Em Laravel Cloud, esse disco não é duradouro: liga um bucket de objectos (`FILESYSTEM_DISK=s3` e as variáveis `AWS_*` do bucket) antes de aprovares entregadores.

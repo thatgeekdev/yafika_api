@@ -16,6 +16,6 @@ final class MediaUrl
             return null;
         }
 
-        return Storage::disk('public')->url($path);
+        return Storage::disk((string) config('filesystems.media_disk'))->url($path);
     }
 }
