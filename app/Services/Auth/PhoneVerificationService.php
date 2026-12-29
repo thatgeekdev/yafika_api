@@ -176,7 +176,8 @@ class PhoneVerificationService
 
     private function message(string $code): string
     {
-        return "Yafika: o seu código é {$code}. Válido por {$this->ttlMinutes()} minutos. Não o partilhe com ninguém.";
+        // Curto de propósito: com acentos um SMS tem 70 caracteres; mais do que isso conta como dois.
+        return "Yafika: código {$code}. Válido {$this->ttlMinutes()} min. Não o partilhe.";
     }
 
     private function maxAttempts(): int
