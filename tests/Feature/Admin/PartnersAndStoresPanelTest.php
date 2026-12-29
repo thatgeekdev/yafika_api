@@ -170,6 +170,31 @@ describe('lojas', function () {
     });
 });
 
+describe('categorias da loja', function () {
+    it('guarda, troca e retira categorias ao editar', function () {
+        $store = Store::factory()->create();
+        [$a, $b] = Category::factory()->count(2)->create();
+
+        Livewire::actingAs($this->admin)->test(EditStore::class, ['record' => $store->getKey()])
+            ->fillForm(['categories' => [$a->id]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        expect($store->categories()->pluck('categories.id')->all())->toBe([$a->id]);
+
+        Livewire::actingAs($this->admin)->test(EditStore::class, ['record' => $store->getKey()])
+            ->assertFormSet(['categories' => [$a->id]])
+            ->fillForm(['categories' => [$b->id, $a->id]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        expect($store->categories()->pluck('categories.id')->sort()->values()->all())->toBe(collect([$a->id, $b->id])->sort()->values()->all());
+
+        Livewire::actingAs($this->admin)->test(EditStore::class, ['record' => $store->getKey()])
+            ->fillForm(['categories' => []])
+            ->call('save');
+        expect($store->categories()->count())->toBe(0);
+    });
+});
+
 describe('quem gere a loja', function () {
     beforeEach(function () {
         $this->store = Store::factory()->create();

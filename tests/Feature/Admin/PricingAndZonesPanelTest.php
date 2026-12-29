@@ -16,6 +16,7 @@ use App\Models\ServiceZone;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\Delivery\PricingRuleService;
+use App\Support\Geo\GeoJsonPolygon;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
@@ -291,5 +292,21 @@ describe('simulador de entrega', function () {
 
         expect($result['ok'])->toBeFalse()
             ->and($result['lines'][0])->toContain('Coordenadas inválidas');
+    });
+
+    it('lista todas as lojas e calcula para uma loja e uma morada em Maputo dentro de uma zona de Maputo', function () {
+        $maputo = ServiceZone::factory()->create([
+            'city_id' => $this->store->city_id,
+            'name' => 'Maputo (teste)',
+            'is_active' => true,
+            'polygon' => GeoJsonPolygon::normalise(['type' => 'Polygon', 'coordinates' => [[[32.45, -26.05], [32.75, -26.05], [32.75, -25.80], [32.45, -25.80]]]]),
+        ]);
+        $store = Store::factory()->create(['city_id' => $maputo->city_id, 'latitude' => -25.9692, 'longitude' => 32.5732, 'max_delivery_radius_m' => 15000]);
+
+        $component = Livewire::actingAs($this->admin)->test(DeliveryCalculator::class);
+        $result = simulate($component, ['store' => $store->id, 'lat' => '-25,95', 'lng' => '32,58']);
+
+        expect($result['ok'])->toBeTrue()
+            ->and(implode(' ', $result['lines']))->toContain('Entregamos nesta morada');
     });
 });
