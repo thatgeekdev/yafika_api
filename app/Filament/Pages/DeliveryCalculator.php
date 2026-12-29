@@ -56,11 +56,11 @@ class DeliveryCalculator extends Page
                     ->required(),
                 TextInput::make('latitude')
                     ->label('Latitude da morada')
-                    ->helperText('Por exemplo -19,8436 (na Beira é negativa).')
+                    ->helperText('Por exemplo -19,8436 (Beira) ou -25,9692 (Maputo): em Moçambique é sempre negativa.')
                     ->required(),
                 TextInput::make('longitude')
                     ->label('Longitude da morada')
-                    ->helperText('Por exemplo 34,8389.')
+                    ->helperText('Por exemplo 34,8389 (Beira) ou 32,5732 (Maputo).')
                     ->required(),
             ])
             ->statePath('data');
@@ -82,7 +82,7 @@ class DeliveryCalculator extends Page
 
         if ($latitude === null || $longitude === null || ! MozambiqueCoordinates::contains($latitude, $longitude)) {
             $this->result = ['ok' => false, 'lines' => [
-                'Coordenadas inválidas ou fora de Moçambique. A latitude da Beira é cerca de -19,8 e a longitude cerca de 34,8.',
+                'Coordenadas inválidas ou fora de Moçambique. Beira: latitude -19,8 e longitude 34,8. Maputo: latitude -25,9 e longitude 32,6.',
             ]];
 
             return;

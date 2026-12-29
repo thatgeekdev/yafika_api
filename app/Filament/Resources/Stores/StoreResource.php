@@ -8,6 +8,7 @@ use App\Filament\Resources\Stores\Pages\CreateStore;
 use App\Filament\Resources\Stores\Pages\EditStore;
 use App\Filament\Resources\Stores\Pages\ListStores;
 use App\Filament\Resources\Stores\RelationManagers\MembersRelationManager;
+use App\Models\Category;
 use App\Models\Store;
 use App\Rules\MozambiqueCoordinates;
 use App\Support\DecimalInput;
@@ -83,7 +84,8 @@ class StoreResource extends ReadOnlyResource
                         },
                     ]),
                 Select::make('categories')->label('Categorias')
-                    ->relationship('categories', 'name')->multiple()->preload()
+                    ->options(fn (): array => Category::query()->orderBy('sort_order')->orderBy('name')->pluck('name', 'id')->all())
+                    ->multiple()->preload()
                     ->helperText('Aparecem na app como filtros (Restaurantes, Mercearia…).')
                     ->columnSpanFull(),
                 Textarea::make('description')->label('Descrição')->maxLength(500)->rows(2)->columnSpanFull(),
