@@ -63,7 +63,38 @@ Para mudar o contorno, em `/admin` → **Zonas de entrega**: desenha a zona em g
 
 Os valores da tarifa são decisão comercial tua; o código não traz nenhum.
 
-## 5. O que ainda não está pronto para produção
+## 5. Parceiros e lojas
+
+Tudo em `/admin`, pelo administrador.
+
+1. **O parceiro cria conta na app Yafika** (telefone, SMS e palavra-passe), como qualquer cliente.
+2. Em **Pessoas → Utilizadores**, define o **e-mail** dessa conta. O e-mail e a palavra-passe da app são o login de `/parceiro`.
+3. Em **Pessoas → Parceiros → Novo parceiro**: nome da empresa, NUIT, estado "Activo". A comissão fica vazia até haver acordo comercial.
+4. Em **Pessoas → Lojas → Nova loja**: parceiro, cidade, nome, morada, latitude e longitude (clica com o botão direito na loja no Google Maps), categorias, e marca "Publicada". Sem coordenadas a loja não pode ser publicada, porque o preço da entrega depende delas.
+5. Na página da loja, em **Quem gere esta loja → Adicionar pessoa**: o telefone da conta do passo 1, papel "Dono". A conta recebe o papel de parceiro e já pode entrar em `/parceiro`.
+
+O parceiro entra em `/parceiro`, pode mudar a palavra-passe no seu perfil e define o horário da loja. Uma loja só aparece aos clientes se estiver publicada, o parceiro estiver activo e a cidade estiver activa.
+
+## 6. Catálogo da loja (feito pelo parceiro em `/parceiro`)
+
+1. **Secções do menu:** cria as secções (Pratos, Bebidas…). É por elas que o cliente navega.
+2. **Produtos → Novo produto:** nome, preço em meticais (por exemplo 350 ou 350,50), secção, descrição e ordem. Depois de criar, o ecrã abre o produto para juntar **opções** (tamanho, extras): cada grupo diz quantas escolhas o cliente tem de fazer (mínimo e máximo) e cada opção pode somar um acréscimo ao preço.
+3. **Marcar esgotado:** o botão na lista de produtos tira o produto da compra na app de imediato; "Voltar a disponível" repõe-no.
+4. Os funcionários criam e editam; só o dono apaga produtos.
+
+**Fotos.** O envio de fotos está desligado por omissão (`MEDIA_UPLOADS=false`), porque o disco local não é duradouro: a cada deploy as fotos perder-se-iam. Para o ligar, configura um bucket de objectos (que exige instalar o pacote `league/flysystem-aws-s3-v3`, com a tua autorização), aponta `MEDIA_DISK` para esse disco e põe `MEDIA_UPLOADS=true`. Sem fotos, a app mostra um espaço reservado.
+
+## 7. Despacho de entregas (`/admin` → Operação → Despacho)
+
+Quando um pedido fica pronto e pago/confirmado, a entrega aparece em **Por atribuir** (o menu mostra o número de entregas à espera; a vermelho passados 10 minutos).
+
+1. Escolhe o entregador na lista (só aparecem os aprovados, online e livres, ordenados pela distância à loja).
+2. Carrega em **Oferecer entrega**. O entregador recebe a oferta na app e tem o tempo configurado nas definições para aceitar.
+3. A entrega passa para **Oferta enviada**. Se ele recusar ou o tempo acabar, volta a **Por atribuir**.
+
+A página actualiza sozinha a cada 10 segundos. Perfis com a permissão `deliveries.dispatch` (admin e operador). A notificação ao entregador é registada no sistema; o alerta push no telemóvel só existirá quando se configurar o FCM.
+
+## 8. O que ainda não está pronto para produção
 
 - **Pagamentos electrónicos (M-Pesa):** o fornecedor ainda não foi escolhido. Com `PAYMENTS_MPESA_DRIVER` vazio, os métodos electrónicos ficam indisponíveis. Não uses `fake` em produção.
 - **Documentos dos entregadores:** ficam no disco local do servidor. Em Laravel Cloud, esse disco não é duradouro: liga um bucket de objectos (`FILESYSTEM_DISK=s3` e as variáveis `AWS_*` do bucket) antes de aprovares entregadores.

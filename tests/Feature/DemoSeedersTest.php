@@ -46,8 +46,11 @@ it('é repetível sem duplicar nada', function () {
         ->and(StoreMember::query()->count())->toBeGreaterThanOrEqual(2);
 });
 
-it('recusa correr em produção', function () {
+it('corre também em produção, para servidores de teste publicados como produção', function () {
     app()->detectEnvironment(fn () => 'production');
 
-    expect(fn () => $this->seed(DemoOperationsSeeder::class))->toThrow(RuntimeException::class);
+    // Directamente: o comando db:seed pede confirmação em produção (o --force dispensa-a).
+    (new DemoOperationsSeeder)->setContainer($this->app)->run();
+
+    expect(User::query()->where('phone', '+258840000003')->exists())->toBeTrue();
 });

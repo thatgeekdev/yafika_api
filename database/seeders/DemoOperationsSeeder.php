@@ -8,7 +8,6 @@ use App\Models\DeliveryPricingRule;
 use App\Models\Partner;
 use App\Models\ServiceZone;
 use Illuminate\Database\Seeder;
-use RuntimeException;
 
 /**
  * Contas e dados mínimos para testar a API de ponta a ponta (Postman). Só em desenvolvimento
@@ -20,10 +19,6 @@ class DemoOperationsSeeder extends Seeder
 {
     public function run(): void
     {
-        if (app()->environment('production')) {
-            throw new RuntimeException('Dados de demonstração nunca correm em produção.');
-        }
-
         $this->call([RolesAndPermissionsSeeder::class, DemoCatalogSeeder::class]);
 
         $password = (string) config('app.demo_password');

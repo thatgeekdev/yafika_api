@@ -49,12 +49,12 @@ it('has a store that closes after midnight and is open at 01:00', function () {
     expect($open)->toBeTrue();
 });
 
-it('never runs in production', function () {
+it('also runs when the server is published as production (test servers)', function () {
     $this->app['env'] = 'production';
 
-    // Directamente: o comando db:seed recusa-se a correr em produção antes de chegar ao seeder.
-    expect(fn () => (new DemoCatalogSeeder)->setContainer($this->app)->run())->toThrow(RuntimeException::class);
-    expect(Store::query()->count())->toBe(0);
+    (new DemoCatalogSeeder)->setContainer($this->app)->run();
+
+    expect(Store::query()->count())->toBeGreaterThan(0);
 });
 
 it('is part of the default seeding only in local and staging', function () {
