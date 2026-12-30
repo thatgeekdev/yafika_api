@@ -29,6 +29,19 @@ class RankingTable extends Widget
 
     public string $ranking = 'stores';
 
+    public function icon(): string
+    {
+        return match ($this->ranking) {
+            'indicators' => 'heroicon-o-chart-bar',
+            'money' => 'heroicon-o-banknotes',
+            'daily' => 'heroicon-o-calendar-days',
+            'couriers' => 'heroicon-o-truck',
+            'products' => 'heroicon-o-shopping-bag',
+            'unsold' => 'heroicon-o-archive-box-x-mark',
+            default => 'heroicon-o-building-storefront',
+        };
+    }
+
     /**
      * @return array{heading: string, description: string, html: HtmlString}
      */

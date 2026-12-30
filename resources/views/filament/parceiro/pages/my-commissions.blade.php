@@ -4,14 +4,17 @@
     <div class="yf-stack">
         <div class="yf-grid">
             <div class="yf-tile">
+                <span class="yf-tile__icon"><x-filament::icon icon="heroicon-o-receipt-percent" /></span>
                 <div class="yf-tile__label">Comissão devida (total)</div>
                 <div class="yf-tile__value">{{ \App\Filament\Support\Painel::mt($s['due']) }}</div>
             </div>
             <div class="yf-tile yf-tile--ok">
+                <span class="yf-tile__icon"><x-filament::icon icon="heroicon-o-check-badge" /></span>
                 <div class="yf-tile__label">Já pagou</div>
                 <div class="yf-tile__value">{{ \App\Filament\Support\Painel::mt($s['received']) }}</div>
             </div>
             <div class="yf-tile yf-tile--bad">
+                <span class="yf-tile__icon"><x-filament::icon icon="heroicon-o-exclamation-triangle" /></span>
                 <div class="yf-tile__label">Falta pagar</div>
                 <div class="yf-tile__value">{{ \App\Filament\Support\Painel::mt(max(0, $s['balance'])) }}</div>
             </div>
@@ -20,7 +23,7 @@
         {{ $this->table }}
 
         <section class="yf-section">
-            <h3 class="yf-heading">Pedidos que geraram comissão (últimos {{ $this->orders->count() }})</h3>
+            <h3 class="yf-heading"><x-filament::icon icon="heroicon-o-shopping-bag" />Pedidos que geraram comissão (últimos {{ $this->orders->count() }})</h3>
 
             @if ($this->orders->isEmpty())
                 <div class="yf-empty">Ainda não há pedidos de pagamento directo concluídos.</div>

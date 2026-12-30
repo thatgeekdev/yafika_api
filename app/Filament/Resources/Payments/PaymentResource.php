@@ -38,7 +38,7 @@ class PaymentResource extends ReadOnlyResource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Pagamento')->columns(3)->schema([
+            Section::make('Pagamento')->icon('heroicon-o-credit-card')->columns(3)->schema([
                 TextEntry::make('order.number')->label('Pedido'),
                 TextEntry::make('amount_minor')->label('Valor')->formatStateUsing(fn ($state) => Painel::mt((int) $state)),
                 TextEntry::make('status')->label('Estado')->badge()

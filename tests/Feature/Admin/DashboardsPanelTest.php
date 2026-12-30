@@ -251,3 +251,12 @@ it('as páginas dos dashboards incluem as novas tabelas', function () {
     $names = collect((new AdminDashboard)->getWidgets())->map(fn ($w) => $w->getProperties()['ranking'] ?? null)->filter()->all();
     expect($names)->toContain('indicators', 'money', 'daily', 'stores', 'couriers');
 });
+
+it('os cartões e as tabelas dos dashboards levam ícone', function () {
+    dashAdmin($this);
+
+    $stats = Livewire::test(MetricStats::class, ['scope' => 'admin', 'group' => 'now'])->html();
+    expect($stats)->toContain('<svg');
+
+    Livewire::test(RankingTable::class, ['scope' => 'admin', 'ranking' => 'money'])->assertSeeHtml('<svg');
+});

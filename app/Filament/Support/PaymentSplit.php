@@ -27,6 +27,7 @@ class PaymentSplit
     public static function section(): Section
     {
         return Section::make('Pagamentos')
+            ->icon('heroicon-o-credit-card')
             ->description('O cliente paga os produtos à loja (M-Pesa) e a entrega ao entregador (numerário). Cada parte tem o seu comprovativo.')
             ->visible(fn (Order $record): bool => $record->isDirectPayment())
             ->schema([

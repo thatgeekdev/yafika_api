@@ -47,7 +47,7 @@ class OrderResource extends ReadOnlyResource
             ->color(fn ($state) => Painel::color($state));
 
         return $schema->components([
-            Section::make('Pedido')->columns(3)->schema([
+            Section::make('Pedido')->icon('heroicon-o-clipboard-document-list')->columns(3)->schema([
                 TextEntry::make('number')->label('Número'),
                 TextEntry::make('store.name')->label('Loja'),
                 TextEntry::make('customer.name')->label('Cliente'),
@@ -58,15 +58,15 @@ class OrderResource extends ReadOnlyResource
                 TextEntry::make('completed_at')->label('Entregue em')->dateTime('d/m/Y H:i')->placeholder('—'),
                 TextEntry::make('cancelled_at')->label('Cancelado em')->dateTime('d/m/Y H:i')->placeholder('—'),
             ]),
-            Section::make('Valores')->schema([
+            Section::make('Valores')->icon('heroicon-o-banknotes')->schema([
                 TextEntry::make('values')->hiddenLabel()->html()
                     ->state(fn (Order $record): HtmlString => OrderPanel::values($record, DashboardScope::canSeeMoney(DashboardScope::ADMIN))),
             ]),
             PaymentSplit::section(),
-            Section::make('Itens')->schema([
+            Section::make('Itens')->icon('heroicon-o-shopping-bag')->schema([
                 TextEntry::make('items_table')->hiddenLabel()->html()->state(fn (Order $record): HtmlString => OrderPanel::items($record)),
             ]),
-            Section::make('Entrega')->columns(2)->schema([
+            Section::make('Entrega')->icon('heroicon-o-truck')->columns(2)->schema([
                 TextEntry::make('destination_neighborhood')->label('Bairro')->placeholder('—'),
                 TextEntry::make('destination_reference_point')->label('Ponto de referência')->placeholder('—'),
                 TextEntry::make('destination_instructions')->label('Instruções')->placeholder('—'),

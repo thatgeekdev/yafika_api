@@ -45,7 +45,7 @@ class SettlementBatchResource extends ReadOnlyResource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Liquidação')->columns(3)->schema([
+            Section::make('Liquidação')->icon('heroicon-o-calculator')->columns(3)->schema([
                 TextEntry::make('kind')->label('Tipo')->formatStateUsing(fn ($state) => Painel::label($state, self::KIND)),
                 TextEntry::make('period_start')->label('De')->date('d/m/Y'),
                 TextEntry::make('period_end')->label('Até')->date('d/m/Y'),
@@ -56,7 +56,7 @@ class SettlementBatchResource extends ReadOnlyResource
                 TextEntry::make('paid_at')->label('Paga em')->dateTime('d/m/Y H:i')->placeholder('—'),
                 TextEntry::make('payment_reference')->label('Referência do pagamento')->placeholder('—'),
             ]),
-            Section::make('O que pagar a cada conta')->schema([
+            Section::make('O que pagar a cada conta')->icon('heroicon-o-banknotes')->schema([
                 TextEntry::make('lines_table')->hiddenLabel()->html()->state(fn (SettlementBatch $record): HtmlString => self::linesTable($record)),
             ]),
         ]);

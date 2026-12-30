@@ -84,7 +84,7 @@ class OrderResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Pedido')->columns(3)->schema([
+            Section::make('Pedido')->icon('heroicon-o-clipboard-document-list')->columns(3)->schema([
                 TextEntry::make('number')->label('Número'),
                 TextEntry::make('customer.name')->label('Cliente'),
                 TextEntry::make('status')->label('Estado')->badge()
@@ -97,10 +97,10 @@ class OrderResource extends Resource
                 TextEntry::make('customer_notes')->label('Nota do cliente')->placeholder('—')->columnSpanFull(),
             ]),
             PaymentSplit::section(),
-            Section::make('Itens')->schema([
+            Section::make('Itens')->icon('heroicon-o-shopping-bag')->schema([
                 TextEntry::make('items_table')->hiddenLabel()->html()->state(fn (Order $record): HtmlString => OrderPanel::items($record)),
             ]),
-            Section::make('O que recebe')
+            Section::make('O que recebe')->icon('heroicon-o-wallet')
                 ->description('Os produtos são seus; a entrega é do entregador e não entra nas suas contas.')
                 ->schema([
                     TextEntry::make('store_money')->hiddenLabel()->html()->state(fn (Order $record): HtmlString => OrderPanel::storeMoney($record, DashboardScope::canSeeMoney(DashboardScope::STORE))),

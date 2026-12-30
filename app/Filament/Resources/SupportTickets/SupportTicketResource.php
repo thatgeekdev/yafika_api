@@ -37,7 +37,7 @@ class SupportTicketResource extends ReadOnlyResource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Pedido de ajuda')->columns(2)->schema([
+            Section::make('Pedido de ajuda')->icon('heroicon-o-lifebuoy')->columns(2)->schema([
                 TextEntry::make('user.name')->label('Cliente'),
                 TextEntry::make('order.number')->label('Pedido')->placeholder('—'),
                 TextEntry::make('category')->label('Assunto')->formatStateUsing(fn ($state) => Painel::label($state, Painel::CATEGORY)),

@@ -14,13 +14,14 @@
         {{-- Resumo --}}
         <div class="yf-grid">
             @foreach ([
-                ['Por atribuir', $s['waiting'], $s['late'] > 0 ? $s['late'].' atrasadas' : 'Nenhuma atrasada', $s['late'] > 0 ? 'bad' : ($s['waiting'] > 0 ? 'warn' : 'ok')],
-                ['Ofertas pendentes', $s['offered'], 'À espera de resposta', ''],
-                ['Em curso', $s['active'], 'Já com entregador', ''],
-                ['Entregadores livres', $s['free'], 'Online e sem entrega', $s['free'] === 0 && $s['waiting'] > 0 ? 'bad' : ''],
-                ['Entregadores ocupados', $s['busy'], 'Com entrega ou oferta', ''],
-            ] as [$label, $value, $hint, $mood])
+                ['Por atribuir', $s['waiting'], $s['late'] > 0 ? $s['late'].' atrasadas' : 'Nenhuma atrasada', $s['late'] > 0 ? 'bad' : ($s['waiting'] > 0 ? 'warn' : 'ok'), 'heroicon-o-map-pin'],
+                ['Ofertas pendentes', $s['offered'], 'À espera de resposta', '', 'heroicon-o-paper-airplane'],
+                ['Em curso', $s['active'], 'Já com entregador', '', 'heroicon-o-truck'],
+                ['Entregadores livres', $s['free'], 'Online e sem entrega', $s['free'] === 0 && $s['waiting'] > 0 ? 'bad' : '', 'heroicon-o-user-group'],
+                ['Entregadores ocupados', $s['busy'], 'Com entrega ou oferta', '', 'heroicon-o-clock'],
+            ] as [$label, $value, $hint, $mood, $icon])
                 <div class="yf-tile {{ $mood !== '' ? 'yf-tile--'.$mood : '' }}">
+                    <span class="yf-tile__icon"><x-filament::icon :icon="$icon" /></span>
                     <div class="yf-tile__label">{{ $label }}</div>
                     <div class="yf-tile__value">{{ $value }}</div>
                     <div class="yf-tile__hint">{{ $hint }}</div>
@@ -30,7 +31,7 @@
 
         {{-- Por atribuir --}}
         <section class="yf-section">
-            <h2 class="yf-heading">Por atribuir ({{ count($board['waiting']) }})</h2>
+            <h2 class="yf-heading"><x-filament::icon icon="heroicon-o-map-pin" />Por atribuir ({{ count($board['waiting']) }})</h2>
 
             @forelse ($board['waiting'] as $row)
                 @php($t = $tone[$row['urgency']])
@@ -128,7 +129,7 @@
 
         {{-- Ofertas --}}
         <section class="yf-section">
-            <h2 class="yf-heading">Oferta enviada, à espera de resposta ({{ count($board['offered']) }})</h2>
+            <h2 class="yf-heading"><x-filament::icon icon="heroicon-o-paper-airplane" />Oferta enviada, à espera de resposta ({{ count($board['offered']) }})</h2>
 
             @if (count($board['offered']) === 0)
                 <div class="yf-empty">Nenhuma oferta pendente.</div>
@@ -154,7 +155,7 @@
 
         {{-- Em curso --}}
         <section class="yf-section">
-            <h2 class="yf-heading">Em curso ({{ count($board['active']) }})</h2>
+            <h2 class="yf-heading"><x-filament::icon icon="heroicon-o-truck" />Em curso ({{ count($board['active']) }})</h2>
 
             @if (count($board['active']) === 0)
                 <div class="yf-empty">Nenhuma entrega em curso.</div>
@@ -188,7 +189,7 @@
 
         {{-- Entregadores livres --}}
         <section class="yf-section">
-            <h2 class="yf-heading">Entregadores livres e online ({{ count($board['couriers']) }})</h2>
+            <h2 class="yf-heading"><x-filament::icon icon="heroicon-o-user-group" />Entregadores livres e online ({{ count($board['couriers']) }})</h2>
 
             @if (count($board['couriers']) === 0)
                 <div class="yf-empty">Ninguém livre de momento.</div>

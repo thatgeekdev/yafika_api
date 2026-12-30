@@ -5,7 +5,7 @@
 
 <div class="yf-stack">
     <section class="yf-section">
-        <h3 class="yf-heading">Pedidos que geraram comissão (últimos {{ $orders->count() }})</h3>
+        <h3 class="yf-heading"><x-filament::icon icon="heroicon-o-shopping-bag" />Pedidos que geraram comissão (últimos {{ $orders->count() }})</h3>
 
         @if ($orders->isEmpty())
             <div class="yf-empty">Ainda sem pedidos concluídos.</div>
@@ -29,7 +29,7 @@
     </section>
 
     <section class="yf-section">
-        <h3 class="yf-heading">Recebimentos e estornos</h3>
+        <h3 class="yf-heading"><x-filament::icon icon="heroicon-o-banknotes" />Recebimentos e estornos</h3>
 
         @if ($payments->isEmpty())
             <div class="yf-empty">A loja ainda não pagou nada.</div>
