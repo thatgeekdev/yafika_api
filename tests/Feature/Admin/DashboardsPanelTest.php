@@ -191,3 +191,72 @@ it('as páginas inteiras abrem por HTTP em cada painel', function () {
     $this->get('/parceiro/'.$this->store->slug)->assertOk()->assertSee('Exportar (CSV)');
     $this->get('/parceiro/'.$this->store->slug.'/visao-geral')->assertOk()->assertSee('Todas as minhas lojas');
 });
+
+it('a tabela de dinheiro separa produtos (lojas), entregas, comissão e parte da Yafika', function () {
+    dashAdmin($this);
+
+    Livewire::test(RankingTable::class, ['scope' => 'admin', 'ranking' => 'money'])
+        ->assertSuccessful()
+        ->assertSee('Directo (loja + entregador)')
+        ->assertSee('Produtos (para as lojas)')
+        ->assertSee('Entregas (para os entregadores)')
+        ->assertSee('2 100,00 MT')   // 3 pedidos × 700,00 de produtos
+        ->assertSee('473,46 MT')     // 3 × 157,82 de entregas
+        ->assertSee('210,00 MT')     // 3 × 70,00 de comissão
+        ->assertSee('94,68 MT')      // 3 × (157,82 − 126,26) parte da Yafika na entrega
+        ->assertSee('2 573,46 MT');  // total cobrado
+});
+
+it('o operador vê o dinheiro dos pedidos mas não a comissão nem a parte da Yafika', function () {
+    dashAdmin($this, RoleName::Operador);
+
+    Livewire::test(RankingTable::class, ['scope' => 'admin', 'ranking' => 'money'])
+        ->assertSee('2 573,46 MT')
+        ->assertDontSee('Comissão da Yafika')
+        ->assertDontSee('Parte da Yafika');
+});
+
+it('a loja vê só os produtos; o dono vê ainda comissão e o que fica consigo', function () {
+    dashMember($this, $this->store, StoreMemberRole::Staff);
+    Livewire::test(RankingTable::class, ['scope' => 'store', 'ranking' => 'money'])
+        ->assertSee('1 400,00 MT')
+        ->assertDontSee('Comissão da Yafika')
+        ->assertDontSee('entregadores');
+
+    dashMember($this, $this->store, StoreMemberRole::Owner);
+    Livewire::test(RankingTable::class, ['scope' => 'store', 'ranking' => 'money'])
+        ->assertSee('Comissão da Yafika')
+        ->assertSee('140,00 MT')
+        ->assertSee('1 260,00 MT');
+});
+
+it('as tabelas de indicadores e de movimento por dia mostram números reais', function () {
+    dashAdmin($this);
+
+    Livewire::test(RankingTable::class, ['scope' => 'admin', 'ranking' => 'indicators'])
+        ->assertSee('Indicador')
+        ->assertSee('Variação')
+        ->assertSee('Vendas de produtos')
+        ->assertSee('2 100,00 MT')
+        ->assertSee('Receita da Yafika');
+
+    Livewire::test(RankingTable::class, ['scope' => 'admin', 'ranking' => 'daily'])
+        ->assertSee('Movimento por dia')
+        ->assertSee(now('Africa/Maputo')->format('d/m/Y'))
+        ->assertSee('2 100,00 MT');
+});
+
+it('as páginas dos dashboards incluem as novas tabelas', function () {
+    dashAdmin($this);
+    $names = collect((new AdminDashboard)->getWidgets())->map(fn ($w) => $w->getProperties()['ranking'] ?? null)->filter()->all();
+    expect($names)->toContain('indicators', 'money', 'daily', 'stores', 'couriers');
+});
+
+it('os cartões e as tabelas dos dashboards levam ícone', function () {
+    dashAdmin($this);
+
+    $stats = Livewire::test(MetricStats::class, ['scope' => 'admin', 'group' => 'now'])->html();
+    expect($stats)->toContain('<svg');
+
+    Livewire::test(RankingTable::class, ['scope' => 'admin', 'ranking' => 'money'])->assertSeeHtml('<svg');
+});

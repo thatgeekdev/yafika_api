@@ -82,7 +82,7 @@ O parceiro entra em `/parceiro`, pode mudar a palavra-passe no seu perfil e defi
 3. **Marcar esgotado:** o botão na lista de produtos tira o produto da compra na app de imediato; "Voltar a disponível" repõe-no.
 4. Os funcionários criam e editam; só o dono apaga produtos.
 
-**Fotos.** O envio de fotos está desligado por omissão (`MEDIA_UPLOADS=false`), porque o disco local não é duradouro: a cada deploy as fotos perder-se-iam. Para o ligar, configura um bucket de objectos (que exige instalar o pacote `league/flysystem-aws-s3-v3`, com a tua autorização), aponta `MEDIA_DISK` para esse disco e põe `MEDIA_UPLOADS=true`. Sem fotos, a app mostra um espaço reservado.
+**Fotos.** As fotos (perfil dos clientes e entregadores, logótipos das lojas e fotos de produtos) ficam **na base de dados**, já reduzidas (máximo de 1024 px nos produtos, 512 px nos logótipos e nas fotos de perfil, em WebP e sem metadados). Não precisas de S3 nem de outro disco. Servem-se em `/media/{id}/{hash}`, com cache de um ano (a foto nova tem endereço novo). Aceita JPEG, PNG e WebP até 5 MB. O parceiro envia a foto do produto em Produtos e o logótipo em Dados da loja. **Depois do deploy:** `php artisan migrate` (cria `media_files` e `users.avatar_path`). `MEDIA_UPLOADS` deixou de existir; `MEDIA_DISK` só serve para fotos antigas. Um volume grande de fotos faz crescer a base de dados: cada foto ocupa cerca de 20 a 80 KB.
 
 ## 7. Despacho de entregas (`/admin` → Operação → Despacho)
 
@@ -152,6 +152,16 @@ Três páginas iniciais, todas com o mesmo filtro de **período** (Hoje, 7 dias,
 - **`/parceiro` → Visão geral** (só donos): todas as lojas de que é dono, juntas ou uma a uma, com a tabela lado a lado e a comissão por pagar à Yafika.
 
 Leituras úteis: *tempo de preparação* vai da aceitação a "pronto"; *tempo até à entrega* vai do pedido à entrega; *cliente novo* é quem fez o primeiro pedido no período; *cancelados e recusados* é a parte dos pedidos já fechados que não chegou a ser entregue. Sem migrações novas e sem pacotes novos.
+
+### 8.3 Revisão dos painéis: valores, tabelas e horários
+
+- **Totais a 0,00 MT:** as listas e vistas de pedidos, pagamentos, comprovativos, liquidações e reclamações mostravam zero porque o Filament só entrega o valor a funções cujo parâmetro se chama `$state`. Corrigido em todos os painéis; um teste percorre `app/Filament` e falha se voltar a aparecer um parâmetro com outro nome.
+- **Pedidos:** a lista tem número, loja, cliente, estado, **pagamento** (loja: à espera, por confirmar, confirmado, não encontrado), **produtos (para a loja)**, **entrega (para o entregador)** e **total**. A vista separa o que o cliente paga à loja (M-Pesa) e ao entregador (numerário), a tabela de pagamentos com comprovativos, os itens e a repartição (comissão, parte da loja, do entregador e da Yafika). O operador não vê a comissão nem a parte da Yafika; o funcionário da loja só vê os produtos.
+- **Liquidações:** a vista mostra uma tabela por conta (pedidos, vendas, comissão, bruto, numerário descontado e a pagar) com totais.
+- **Dashboards:** novas tabelas *Indicadores do período* (período, anterior e variação), *Dinheiro por forma de pagamento* (produtos para as lojas, entregas para os entregadores, comissão e parte da Yafika na entrega) e *Movimento por dia*. O dono da loja vê comissão e o que fica consigo; o funcionário só os produtos.
+- **Estilos:** os painéis não têm tema compilado, por isso as páginas próprias (despacho, comissões, dashboards) usam o ficheiro `resources/views/filament/partials/yafika-styles.blade.php`, carregado no `<head>` dos dois painéis. Não há passo de build.
+- **Horário da loja:** o campo de hora convertia de Maputo para UTC ao gravar, e a loja abria 2 horas antes do que o dono escrevia. Passa a gravar a hora tal como escrita. Criar um horário no painel da loja também falhava por falta da loja; corrigido. **Horários gravados antes desta correcção por este ecrã ficaram 2 horas adiantados: o dono deve abrir *Horário* e confirmar as horas.**
+- **Telefone da loja:** no perfil da loja é validado e guardado em formato +258, em vez de rebentar na base de dados.
 
 ## 9. O que ainda não está pronto para produção
 

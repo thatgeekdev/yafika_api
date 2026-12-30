@@ -44,6 +44,8 @@ class AdminDashboard extends Dashboard
             MetricStats::make(['scope' => $scope, 'group' => 'now']),
             MetricStats::make(['scope' => $scope, 'group' => 'kpis']),
             ...($money ? [MetricStats::make(['scope' => $scope, 'group' => 'money'])] : []),
+            RankingTable::make(['scope' => $scope, 'ranking' => 'indicators']),
+            RankingTable::make(['scope' => $scope, 'ranking' => 'money']),
             MetricChart::make(['scope' => $scope, 'metric' => 'orders']),
             MetricChart::make(['scope' => $scope, 'metric' => 'sales']),
             MetricChart::make(['scope' => $scope, 'metric' => 'hours']),
@@ -55,6 +57,7 @@ class AdminDashboard extends Dashboard
             MetricChart::make(['scope' => $scope, 'metric' => 'tickets']),
             RankingTable::make(['scope' => $scope, 'ranking' => 'stores']),
             RankingTable::make(['scope' => $scope, 'ranking' => 'couriers']),
+            RankingTable::make(['scope' => $scope, 'ranking' => 'daily']),
         ];
     }
 }

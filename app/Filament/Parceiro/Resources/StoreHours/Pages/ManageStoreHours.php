@@ -4,6 +4,7 @@ namespace App\Filament\Parceiro\Resources\StoreHours\Pages;
 
 use App\Filament\Parceiro\Resources\StoreHours\StoreHourResource;
 use Filament\Actions\CreateAction;
+use Filament\Facades\Filament;
 use Filament\Resources\Pages\ManageRecords;
 
 class ManageStoreHours extends ManageRecords
@@ -12,6 +13,10 @@ class ManageStoreHours extends ManageRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('Novo horário')];
+        return [
+            CreateAction::make()
+                ->label('Novo horário')
+                ->mutateDataUsing(fn (array $data): array => $data + ['store_id' => Filament::getTenant()?->getKey()]),
+        ];
     }
 }

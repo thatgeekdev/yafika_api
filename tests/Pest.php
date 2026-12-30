@@ -58,3 +58,14 @@ function approvedCourier(array $attributes = []): App\Models\User
 
     return $user->fresh();
 }
+
+/** Uma imagem PNG sólida, para testes de fotos. */
+function imagePngBytes(int $w, int $h): string
+{
+    $img = imagecreatetruecolor($w, $h);
+    imagefill($img, 0, 0, (int) imagecolorallocate($img, 120, 14, 34));
+    ob_start();
+    imagepng($img);
+
+    return (string) ob_get_clean();
+}

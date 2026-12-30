@@ -6,6 +6,7 @@ use App\Enums\PermissionName;
 use App\Filament\Resources\Payments\Pages\ListPayments;
 use App\Filament\Resources\Payments\Pages\ViewPayment;
 use App\Filament\Resources\ReadOnlyResource;
+use App\Filament\Support\OrderPanel;
 use App\Filament\Support\Painel;
 use App\Models\Payment;
 use BackedEnum;
@@ -37,13 +38,13 @@ class PaymentResource extends ReadOnlyResource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Pagamento')->columns(3)->schema([
+            Section::make('Pagamento')->icon('heroicon-o-credit-card')->columns(3)->schema([
                 TextEntry::make('order.number')->label('Pedido'),
-                TextEntry::make('amount_minor')->label('Valor')->formatStateUsing(fn ($s) => Painel::mt((int) $s)),
+                TextEntry::make('amount_minor')->label('Valor')->formatStateUsing(fn ($state) => Painel::mt((int) $state)),
                 TextEntry::make('status')->label('Estado')->badge()
                     ->formatStateUsing(fn ($state) => Painel::label($state, Painel::PAYMENT))
                     ->color(fn ($state) => Painel::color($state)),
-                TextEntry::make('method')->label('Método')->formatStateUsing(fn ($s) => $s instanceof BackedEnum ? $s->value : $s),
+                TextEntry::make('method')->label('Método')->formatStateUsing(fn ($state) => OrderPanel::METHOD[$state instanceof BackedEnum ? $state->value : (string) $state] ?? (string) ($state instanceof BackedEnum ? $state->value : $state)),
                 TextEntry::make('provider')->label('Fornecedor')->placeholder('—'),
                 TextEntry::make('provider_reference')->label('Referência')->placeholder('—'),
                 TextEntry::make('failure_code')->label('Código de falha')->placeholder('—'),
@@ -56,10 +57,11 @@ class PaymentResource extends ReadOnlyResource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with('order'))
             ->columns([
                 TextColumn::make('order.number')->label('Pedido')->searchable(),
-                TextColumn::make('amount_minor')->label('Valor')->formatStateUsing(fn ($s) => Painel::mt((int) $s))->sortable(),
-                TextColumn::make('method')->label('Método')->formatStateUsing(fn ($s) => $s instanceof BackedEnum ? $s->value : $s),
+                TextColumn::make('amount_minor')->label('Valor')->alignEnd()->formatStateUsing(fn ($state) => Painel::mt((int) $state))->sortable(),
+                TextColumn::make('method')->label('Método')->formatStateUsing(fn ($state) => OrderPanel::METHOD[$state instanceof BackedEnum ? $state->value : (string) $state] ?? (string) ($state instanceof BackedEnum ? $state->value : $state)),
                 TextColumn::make('status')->label('Estado')->badge()
                     ->formatStateUsing(fn ($state) => Painel::label($state, Painel::PAYMENT))
                     ->color(fn ($state) => Painel::color($state)),

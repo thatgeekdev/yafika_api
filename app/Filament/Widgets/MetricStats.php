@@ -45,13 +45,50 @@ class MetricStats extends StatsOverviewWidget
         $ids = DashboardScope::storeIds($this->scope, $this->pageFilters);
         $metrics = app(DashboardMetrics::class);
 
-        return match ($this->group) {
+        $stats = match ($this->group) {
             'now' => $this->now($metrics),
             'queue' => $this->queue($metrics, $ids ?? []),
             'money' => $this->money($metrics, $ids),
             default => $this->kpis($metrics, Period::fromFilters($this->pageFilters), $ids),
         };
+
+        foreach ($stats as $stat) {
+            $icon = self::ICONS[(string) $stat->getLabel()] ?? null;
+
+            if ($icon !== null) {
+                $stat->icon($icon);
+            }
+        }
+
+        return $stats;
     }
+
+    /** Um ícone por indicador, para ler o painel de relance. */
+    private const ICONS = [
+        'Pedidos' => 'heroicon-o-shopping-bag',
+        'Vendas (produtos)' => 'heroicon-o-banknotes',
+        'Receita da Yafika' => 'heroicon-o-currency-dollar',
+        'Comissão da Yafika' => 'heroicon-o-receipt-percent',
+        'Ticket médio' => 'heroicon-o-calculator',
+        'Cancelados e recusados' => 'heroicon-o-x-circle',
+        'Recusados e cancelados' => 'heroicon-o-x-circle',
+        'Tempo até à entrega' => 'heroicon-o-truck',
+        'Tempo de preparação' => 'heroicon-o-clock',
+        'Clientes novos' => 'heroicon-o-user-plus',
+        'Avaliação média' => 'heroicon-o-star',
+        'Entregas por atribuir' => 'heroicon-o-map-pin',
+        'Pedidos em curso' => 'heroicon-o-arrow-path',
+        'Entregadores online' => 'heroicon-o-signal',
+        'Reclamações abertas' => 'heroicon-o-lifebuoy',
+        'Numerário com entregadores' => 'heroicon-o-wallet',
+        'Pedidos à espera da sua resposta' => 'heroicon-o-bell-alert',
+        'Pagamentos por confirmar' => 'heroicon-o-credit-card',
+        'Em preparação ou prontos' => 'heroicon-o-fire',
+        'Comissões a receber das lojas' => 'heroicon-o-receipt-percent',
+        'Liquidações por pagar' => 'heroicon-o-document-currency-dollar',
+        'Comissão por pagar à Yafika' => 'heroicon-o-receipt-percent',
+        'Comissão já paga' => 'heroicon-o-check-badge',
+    ];
 
     /**
      * @param  list<int>|null  $ids

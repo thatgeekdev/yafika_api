@@ -57,7 +57,7 @@ class UserResource extends ReadOnlyResource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Conta')->columns(2)->schema([
+            Section::make('Conta')->icon('heroicon-o-user-circle')->columns(2)->schema([
                 TextEntry::make('name')->label('Nome'),
                 TextEntry::make('phone')->label('Telefone')->placeholder('—'),
                 TextEntry::make('email')->label('Email')->placeholder('—'),

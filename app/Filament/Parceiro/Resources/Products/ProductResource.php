@@ -6,6 +6,7 @@ use App\Filament\Parceiro\Resources\Products\Pages\CreateProduct;
 use App\Filament\Parceiro\Resources\Products\Pages\EditProduct;
 use App\Filament\Parceiro\Resources\Products\Pages\ListProducts;
 use App\Filament\Parceiro\Resources\Products\RelationManagers\OptionGroupsRelationManager;
+use App\Filament\Support\DbImageUpload;
 use App\Filament\Support\Painel;
 use App\Models\Product;
 use App\Models\Store;
@@ -19,7 +20,6 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -151,16 +151,7 @@ class ProductResource extends Resource
             Toggle::make('is_available')->label('Disponível')
                 ->helperText('Desligue quando acabar: o produto deixa de poder ser pedido.')
                 ->default(true),
-            FileUpload::make('image_path')->label('Foto')
-                ->image()
-                ->disk((string) config('filesystems.media_disk'))
-                ->directory('products')
-                ->visibility('public')
-                ->maxSize(2048)
-                ->imageResizeMode('contain')
-                ->imageResizeTargetWidth('1024')
-                ->imageResizeTargetHeight('1024')
-                ->visible(fn (): bool => (bool) config('filesystems.media_uploads')),
+            DbImageUpload::make('image_path', 'Foto'),
         ]);
     }
 

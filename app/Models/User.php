@@ -27,6 +27,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $phone E.164, e.g. +258841234567
  * @property string|null $email
  * @property UserStatus $status
+ * @property string|null $avatar_path
  * @property \Illuminate\Support\Carbon|null $phone_verified_at
  * @property \Illuminate\Support\Carbon|null $last_login_at
  */

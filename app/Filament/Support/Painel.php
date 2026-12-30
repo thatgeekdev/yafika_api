@@ -78,6 +78,16 @@ final class Painel
         'closed' => 'Fechado',
     ];
 
+    public const CATEGORY = [
+        'missing_item' => 'Item em falta',
+        'wrong_item' => 'Item errado',
+        'late' => 'Atraso',
+        'quality' => 'Qualidade',
+        'courier' => 'Entregador',
+        'payment' => 'Pagamento',
+        'other' => 'Outro',
+    ];
+
     public const USER = [
         'active' => 'Activa',
         'pending' => 'Pendente',

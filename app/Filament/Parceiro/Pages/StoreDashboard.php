@@ -50,6 +50,8 @@ class StoreDashboard extends Dashboard
             MetricStats::make(['scope' => $scope, 'group' => 'queue']),
             MetricStats::make(['scope' => $scope, 'group' => 'kpis']),
             ...(DashboardScope::canSeeMoney($scope) ? [MetricStats::make(['scope' => $scope, 'group' => 'money'])] : []),
+            RankingTable::make(['scope' => $scope, 'ranking' => 'indicators']),
+            RankingTable::make(['scope' => $scope, 'ranking' => 'money']),
             MetricChart::make(['scope' => $scope, 'metric' => 'orders']),
             MetricChart::make(['scope' => $scope, 'metric' => 'sales']),
             MetricChart::make(['scope' => $scope, 'metric' => 'hours']),
@@ -58,6 +60,7 @@ class StoreDashboard extends Dashboard
             MetricChart::make(['scope' => $scope, 'metric' => 'customers']),
             RankingTable::make(['scope' => $scope, 'ranking' => 'products']),
             RankingTable::make(['scope' => $scope, 'ranking' => 'unsold']),
+            RankingTable::make(['scope' => $scope, 'ranking' => 'daily']),
         ];
     }
 }

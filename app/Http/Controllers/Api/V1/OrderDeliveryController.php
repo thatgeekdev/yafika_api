@@ -9,6 +9,7 @@ use App\Models\CourierPresence;
 use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\User;
+use App\Support\MediaUrl;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -48,6 +49,7 @@ class OrderDeliveryController extends Controller
             'status' => $delivery->status->value,
             'courier' => $courier === null || ! $active ? null : [
                 'name' => $courier->name,
+                'avatar_url' => MediaUrl::public($courier->avatar_path),
                 'phone' => $courier->phone,
                 'vehicle' => $courier->courierProfile?->vehicle_type->value,
                 'plate' => $courier->courierProfile?->plate,

@@ -95,11 +95,11 @@ class MyCommissions extends Page implements HasTable
             ->heading('Pagamentos que fez à Yafika')
             ->columns([
                 TextColumn::make('paid_at')->label('Data')->dateTime('d/m/Y H:i', 'Africa/Maputo')->sortable(),
-                TextColumn::make('method')->label('Como')->formatStateUsing(fn ($s) => CommissionPayment::METHODS[$s] ?? $s),
+                TextColumn::make('method')->label('Como')->formatStateUsing(fn ($state) => CommissionPayment::METHODS[$state] ?? $state),
                 TextColumn::make('reference')->label('Referência')->placeholder('—'),
                 TextColumn::make('kind')->label('Tipo')->badge()
-                    ->formatStateUsing(fn ($s) => $s === 'reversal' ? 'Estorno' : 'Pagamento')
-                    ->color(fn ($s) => $s === 'reversal' ? 'warning' : 'success'),
+                    ->formatStateUsing(fn ($state) => $state === 'reversal' ? 'Estorno' : 'Pagamento')
+                    ->color(fn ($state) => $state === 'reversal' ? 'warning' : 'success'),
                 TextColumn::make('amount_minor')->label('Valor')->alignEnd()
                     ->formatStateUsing(fn ($state, CommissionPayment $record) => ($record->kind === 'reversal' ? '-' : '').Painel::mt((int) $state)),
             ])
