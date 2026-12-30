@@ -8,7 +8,6 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -38,9 +37,6 @@ class ParceiroPanelProvider extends PanelProvider
 
             ->discoverResources(in: app_path('Filament/Parceiro/Resources'), for: 'App\Filament\Parceiro\Resources')
             ->discoverPages(in: app_path('Filament/Parceiro/Pages'), for: 'App\Filament\Parceiro\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
             ->widgets([
                 AccountWidget::class,
             ])

@@ -132,6 +132,16 @@ Nos pedidos de pagamento directo a loja fica com o dinheiro todo dos produtos, p
 
 **Depois de fazer deploy:** `php artisan migrate` (cria a tabela `commission_payments`). Não há valores comerciais novos: usa as comissões já definidas por parceiro. Os recebimentos não passam pelo razão dos pedidos; têm a sua tabela e ficam no registo de auditoria.
 
+### 8.2 Dashboards (BI) do administrador, do parceiro e da loja
+
+Três páginas iniciais, todas com o mesmo filtro de **período** (Hoje, 7 dias, 30 dias, Este mês, Mês passado ou datas livres, no máximo um ano). Os dias contam-se em Maputo. Cada número vem comparado com o **período anterior do mesmo tamanho** (verde melhora, vermelho piora; nos cancelamentos e tempos, descer é bom). Os cálculos são feitos na base de dados e ficam 60 segundos em cache; o botão **Exportar (CSV)** descarrega o resumo, o dia a dia e as lojas (abre no Excel).
+
+- **`/admin` → Painel** (quem tem permissão de monitorizar pedidos). *Agora mesmo*: entregas por atribuir (e quantas esperam há mais de 10 min), pedidos em curso, entregadores online, reclamações abertas e o numerário com entregadores. *Período*: pedidos, vendas, **receita da Yafika** (comissão mais a parte da Yafika na taxa de entrega, só em pedidos concluídos), ticket médio, cancelados e recusados, tempo até à entrega, clientes novos e avaliação. *Dinheiro*: comissões a receber das lojas e liquidações por pagar. Gráficos: pedidos e vendas por dia, horas de pico, estado dos pedidos, pagamento directo/numerário, clientes novos, lojas e bairros que mais vendem, reclamações por tipo. Tabelas: lojas e entregadores com mais movimento. O **operador não vê receita, comissões nem liquidações** (só quem tem a permissão de liquidações).
+- **`/parceiro` → Início** (cada loja). *O que fazer já*: pedidos por aceitar, pagamentos por confirmar e pedidos em preparação. Depois os números do período, gráficos, produtos mais vendidos e produtos à venda que não venderam. O **funcionário não vê comissões**; só o dono.
+- **`/parceiro` → Visão geral** (só donos): todas as lojas de que é dono, juntas ou uma a uma, com a tabela lado a lado e a comissão por pagar à Yafika.
+
+Leituras úteis: *tempo de preparação* vai da aceitação a "pronto"; *tempo até à entrega* vai do pedido à entrega; *cliente novo* é quem fez o primeiro pedido no período; *cancelados e recusados* é a parte dos pedidos já fechados que não chegou a ser entregue. Sem migrações novas e sem pacotes novos.
+
 ## 9. O que ainda não está pronto para produção
 
 - **Pagamentos electrónicos (M-Pesa):** o fornecedor ainda não foi escolhido. Com `PAYMENTS_MPESA_DRIVER` vazio, os métodos electrónicos ficam indisponíveis. Não uses `fake` em produção.
