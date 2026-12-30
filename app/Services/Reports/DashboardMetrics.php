@@ -172,6 +172,43 @@ class DashboardMetrics
     }
 
     /**
+     * Para onde vai o dinheiro dos pedidos concluídos, por forma de pagamento:
+     * produtos (da loja), entregas (do entregador e da Yafika) e comissão.
+     *
+     * @param  list<int>|null  $storeIds
+     * @return list<array{method: string, orders: int, products_minor: int, delivery_minor: int, total_minor: int, commission_minor: int, store_minor: int, courier_minor: int, platform_delivery_minor: int}>
+     */
+    public function moneyFlows(Period $period, ?array $storeIds): array
+    {
+        return $this->remember('money_flows', $period, $storeIds, function () use ($period, $storeIds): array {
+            return $this->orders($period, $storeIds)->where('orders.status', 'completed')->toBase()
+                ->selectRaw('orders.payment_method AS method, COUNT(*) AS orders')
+                ->selectRaw('COALESCE(SUM(orders.items_subtotal_minor), 0) AS products_minor')
+                ->selectRaw('COALESCE(SUM(orders.delivery_fee_minor), 0) AS delivery_minor')
+                ->selectRaw('COALESCE(SUM(orders.total_minor), 0) AS total_minor')
+                ->selectRaw('COALESCE(SUM(orders.commission_minor), 0) AS commission_minor')
+                ->selectRaw('COALESCE(SUM(orders.store_amount_minor), 0) AS store_minor')
+                ->selectRaw('COALESCE(SUM(orders.courier_amount_minor), 0) AS courier_minor')
+                ->selectRaw('COALESCE(SUM(orders.delivery_fee_minor - orders.courier_amount_minor), 0) AS platform_delivery_minor')
+                ->groupBy('orders.payment_method')
+                ->orderByDesc('total_minor')
+                ->get()
+                ->map(fn (object $r): array => [
+                    'method' => (string) $r->method,
+                    'orders' => (int) $r->orders,
+                    'products_minor' => (int) $r->products_minor,
+                    'delivery_minor' => (int) $r->delivery_minor,
+                    'total_minor' => (int) $r->total_minor,
+                    'commission_minor' => (int) $r->commission_minor,
+                    'store_minor' => (int) $r->store_minor,
+                    'courier_minor' => (int) $r->courier_minor,
+                    'platform_delivery_minor' => (int) $r->platform_delivery_minor,
+                ])
+                ->all();
+        });
+    }
+
+    /**
      * As lojas que mais vendem no período.
      *
      * @param  list<int>|null  $storeIds

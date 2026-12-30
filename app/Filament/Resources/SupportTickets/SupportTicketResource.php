@@ -40,7 +40,7 @@ class SupportTicketResource extends ReadOnlyResource
             Section::make('Pedido de ajuda')->columns(2)->schema([
                 TextEntry::make('user.name')->label('Cliente'),
                 TextEntry::make('order.number')->label('Pedido')->placeholder('—'),
-                TextEntry::make('category')->label('Assunto')->formatStateUsing(fn ($s) => $s instanceof BackedEnum ? $s->value : $s),
+                TextEntry::make('category')->label('Assunto')->formatStateUsing(fn ($state) => Painel::label($state, Painel::CATEGORY)),
                 TextEntry::make('status')->label('Estado')->badge()
                     ->formatStateUsing(fn ($state) => Painel::label($state, Painel::TICKET))
                     ->color(fn ($state) => Painel::color($state)),
@@ -59,7 +59,7 @@ class SupportTicketResource extends ReadOnlyResource
                 TextColumn::make('id')->label('N.º')->sortable(),
                 TextColumn::make('user.name')->label('Cliente')->searchable(),
                 TextColumn::make('order.number')->label('Pedido'),
-                TextColumn::make('category')->label('Assunto')->formatStateUsing(fn ($s) => $s instanceof BackedEnum ? $s->value : $s),
+                TextColumn::make('category')->label('Assunto')->formatStateUsing(fn ($state) => Painel::label($state, Painel::CATEGORY)),
                 TextColumn::make('status')->label('Estado')->badge()
                     ->formatStateUsing(fn ($state) => Painel::label($state, Painel::TICKET))
                     ->color(fn ($state) => Painel::color($state)),
