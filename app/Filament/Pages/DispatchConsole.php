@@ -3,16 +3,12 @@
 namespace App\Filament\Pages;
 
 use App\Enums\DeliveryStatus;
-use App\Enums\OfferStatus;
-use App\Enums\OrderStatus;
 use App\Enums\PermissionName;
 use App\Exceptions\ApiException;
-use App\Models\CourierPresence;
 use App\Models\Delivery;
-use App\Models\DeliveryOffer;
 use App\Models\User;
+use App\Services\Delivery\DispatchBoard;
 use App\Services\Delivery\DispatchService;
-use App\Support\Geo\Distance;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -20,8 +16,9 @@ use Filament\Support\Icons\Heroicon;
 use Livewire\Attributes\Computed;
 
 /**
- * Consola do operador: entregas à espera de entregador, entregadores livres
- * (ordenados pela distância à loja) e o envio da oferta. Actualiza sozinha.
+ * Consola do operador: entregas à espera de entregador (com urgência e mapa), entregadores
+ * livres ordenados pela distância à loja, envio da oferta com um clique e entregas em curso.
+ * Actualiza sozinha.
  */
 class DispatchConsole extends Page
 {
@@ -54,8 +51,18 @@ class DispatchConsole extends Page
 
     public function offer(int $deliveryId): void
     {
+        $this->send($deliveryId, (int) ($this->choice[$deliveryId] ?? 0));
+    }
+
+    /** Oferta com um clique ao entregador sugerido. */
+    public function offerTo(int $deliveryId, int $courierId): void
+    {
+        $this->send($deliveryId, $courierId);
+    }
+
+    private function send(int $deliveryId, int $courierId): void
+    {
         $operator = auth()->user();
-        $courierId = (int) ($this->choice[$deliveryId] ?? 0);
 
         if (! $operator instanceof User || ! static::canAccess()) {
             return;
@@ -89,79 +96,11 @@ class DispatchConsole extends Page
     }
 
     /**
-     * @return array{waiting: list<array<string, mixed>>, offered: list<array<string, mixed>>, couriers: list<array<string, mixed>>}
+     * @return array{summary: array<string, int>, waiting: list<array<string, mixed>>, offered: list<array<string, mixed>>, active: list<array<string, mixed>>, couriers: list<array<string, mixed>>}
      */
     #[Computed]
     public function board(): array
     {
-        $deliveries = Delivery::query()
-            ->whereIn('status', [DeliveryStatus::Unassigned->value, DeliveryStatus::Offered->value])
-            ->whereHas('order', fn ($q) => $q->whereNotIn('status', [OrderStatus::Cancelled->value, OrderStatus::Rejected->value]))
-            ->with(['order.store'])
-            ->orderBy('created_at')
-            ->get();
-
-        $presences = CourierPresence::query()->where('is_online', true)->get()->keyBy('user_id');
-        $busy = Delivery::query()->whereIn('status', DeliveryStatus::activeValues())->pluck('courier_id')->all();
-        $pending = DeliveryOffer::query()
-            ->where('status', OfferStatus::Pending->value)
-            ->where('expires_at', '>', now())
-            ->with('courier')
-            ->get();
-        $withOffer = $pending->pluck('courier_id')->all();
-
-        $couriers = User::query()
-            ->whereIn('id', $presences->keys())
-            ->with('courierProfile')
-            ->get()
-            ->filter(fn (User $u) => $u->canReceiveDeliveries() && ! in_array($u->id, $busy, true) && ! in_array($u->id, $withOffer, true));
-
-        $waiting = [];
-        $offered = [];
-
-        foreach ($deliveries as $delivery) {
-            $order = $delivery->order;
-            $store = $order->store;
-            $row = [
-                'id' => $delivery->id,
-                'number' => $order->number,
-                'store' => $store->name,
-                'neighborhood' => $order->destination_neighborhood,
-                'reference' => $order->destination_reference_point,
-                'distance_km' => number_format($order->distance_m / 1000, 1, ',', ''),
-                'payment' => $order->payment_method->value === 'cash' ? 'Numerário' : 'Pago',
-                'waiting' => $delivery->created_at->diffForHumans(['syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE]),
-                'late' => $delivery->created_at->lt(now()->subMinutes(10)),
-            ];
-
-            if ($delivery->status === DeliveryStatus::Unassigned) {
-                $options = [];
-
-                foreach ($couriers as $courier) {
-                    $presence = $presences->get($courier->id);
-                    $km = $presence?->latitude !== null && $store->latitude !== null
-                        ? Distance::metres((float) $presence->latitude, (float) $presence->longitude, (float) $store->latitude, (float) $store->longitude) / 1000
-                        : null;
-                    $options[] = ['id' => $courier->id, 'label' => $courier->name.($km !== null ? ' · '.number_format($km, 1, ',', '').' km da loja' : ' · sem posição'), 'sort' => $km ?? 9999];
-                }
-
-                usort($options, fn (array $a, array $b) => $a['sort'] <=> $b['sort']);
-                $row['options'] = $options;
-                $waiting[] = $row;
-            } else {
-                $offer = $pending->firstWhere('delivery_id', $delivery->id);
-                $row['courier'] = $offer?->courier->name ?? '—';
-                $row['expires'] = $offer?->expires_at?->timezone('Africa/Maputo')->format('H:i:s');
-                $offered[] = $row;
-            }
-        }
-
-        $courierRows = $couriers->map(function (User $c) use ($presences): array {
-            $p = $presences->get($c->id);
-
-            return ['name' => $c->name, 'seen' => $p?->located_at?->diffForHumans() ?? 'sem posição'];
-        })->values()->all();
-
-        return ['waiting' => $waiting, 'offered' => $offered, 'couriers' => $courierRows];
+        return app(DispatchBoard::class)->build();
     }
 }

@@ -86,13 +86,24 @@ O parceiro entra em `/parceiro`, pode mudar a palavra-passe no seu perfil e defi
 
 ## 7. Despacho de entregas (`/admin` → Operação → Despacho)
 
-Quando um pedido fica pronto e pago/confirmado, a entrega aparece em **Por atribuir** (o menu mostra o número de entregas à espera; a vermelho passados 10 minutos).
+Quando um pedido fica pronto e pago/confirmado, a entrega aparece em **Por atribuir** (o menu mostra o número de entregas à espera).
 
-1. Escolhe o entregador na lista (só aparecem os aprovados, online e livres, ordenados pela distância à loja).
-2. Carrega em **Oferecer entrega**. O entregador recebe a oferta na app e tem o tempo configurado nas definições para aceitar.
-3. A entrega passa para **Oferta enviada**. Se ele recusar ou o tempo acabar, volta a **Por atribuir**.
+No topo há o resumo: por atribuir (e quantas atrasadas), ofertas pendentes, entregas em curso, entregadores livres e ocupados.
 
-A página actualiza sozinha a cada 10 segundos. Perfis com a permissão `deliveries.dispatch` (admin e operador). A notificação ao entregador é registada no sistema; o alerta push no telemóvel só existirá quando se configurar o FCM.
+**Por atribuir.** Cada entrega é um cartão com uma barra de urgência: verde até 5 min de espera, amarelo a partir de 5 min ("a ficar tarde") e vermelho a partir de 10 min ("atrasada"). O cartão mostra:
+
+- o estado do pedido (se já está pronto para recolha), a forma de pagamento (em numerário, o valor a cobrar), a distância e o ganho do entregador;
+- a morada da loja (levantar) e o bairro e ponto de referência do cliente (entregar);
+- os **4 entregadores livres mais próximos da loja**, com a distância, a avaliação média, as entregas de hoje e o numerário que têm nas mãos. O primeiro (★) é o mais próximo. Se a entrega é em numerário e ele já está no limite, aparece o aviso e o botão fica desactivado; perto do limite (80 %) aparece um aviso amarelo;
+- um **esquema** (não é um mapa de ruas, não usa nenhum fornecedor de mapas): quadrado vinho = loja, triângulo dourado = cliente, círculos verdes = entregadores, a posição relativa certa e a largura aproximada em km. Sem coordenadas da loja o esquema não aparece.
+
+1. Carrega em **Oferecer** no entregador escolhido. Os restantes (além dos 4 primeiros) estão numa lista "Outro entregador…".
+2. O entregador recebe a oferta na app e tem o tempo configurado nas definições para aceitar.
+3. A entrega passa para **Oferta enviada**, com a hora e os segundos que faltam para expirar. Se ele recusar ou o tempo acabar, volta a **Por atribuir**.
+
+**Em curso.** As entregas já aceites, com o entregador, o tempo desde a atribuição e uma barra de 4 etapas: a caminho da loja → na loja → a caminho do cliente → chegou ao cliente.
+
+A página actualiza sozinha a cada 10 segundos. Perfis com a permissão `deliveries.dispatch` (admin e operador). A notificação ao entregador é registada no sistema; o alerta push no telemóvel só existirá quando se configurar o FCM. As regras de oferta não mudaram (um entregador só recebe uma oferta de cada vez, aprovado, online e livre). Sem migrações nem pacotes novos.
 
 ## 8. Pagamento directo e comprovativos
 
