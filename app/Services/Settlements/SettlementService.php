@@ -58,6 +58,8 @@ class SettlementService
 
             $entries = LedgerEntry::query()
                 ->where('account_type', $kind)
+                // Pagamento directo: a loja e o entregador já receberam; não há nada a pagar-lhes.
+                ->whereNotIn('order_id', Order::query()->where('payment_method', 'direct')->select('id'))
                 ->where('created_at', '>=', $start->utc())
                 ->where('created_at', '<', $end->addDay()->utc())
                 ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('settlement_entries')

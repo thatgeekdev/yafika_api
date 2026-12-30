@@ -19,6 +19,7 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\Delivery\ServiceAreaChecker;
+use App\Services\DirectPayments\DirectPaymentService;
 use App\Services\Notifications\NotificationService;
 use App\Services\Stores\StoreAvailability;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -40,6 +41,7 @@ class OrderPlacementService
         private readonly StoreAvailability $availability,
         private readonly ServiceAreaChecker $area,
         private readonly NotificationService $notifications,
+        private readonly DirectPaymentService $direct,
     ) {}
 
     public function place(User $user, string $idempotencyKey, string $quoteId, PaymentMethod $method, ?string $notes): PlacedOrder
@@ -94,11 +96,15 @@ class OrderPlacementService
 
         $this->revalidate($store, $quote);
 
+        if ($method === PaymentMethod::Direct) {
+            $this->direct->assertStoreCanReceive($store);
+        }
+
         $commission = $this->commission($store, $quote->items_subtotal_minor);
         $now = now();
 
         // Numerário segue logo para a loja (paga-se na entrega); pagamento electrónico espera a confirmação.
-        $initial = $method === PaymentMethod::Cash ? OrderStatus::PendingPartner : OrderStatus::AwaitingPayment;
+        $initial = in_array($method, [PaymentMethod::Cash, PaymentMethod::Direct], true) ? OrderStatus::PendingPartner : OrderStatus::AwaitingPayment;
 
         $order = new Order;
         $order->forceFill([
@@ -151,6 +157,10 @@ class OrderPlacementService
                 'currency' => $order->currency,
                 'status' => PaymentAttemptStatus::Pending,
             ]);
+        }
+
+        if ($method === PaymentMethod::Direct) {
+            $this->direct->createParts($order);
         }
 
         OrderStatusHistory::query()->create([

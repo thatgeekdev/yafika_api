@@ -26,13 +26,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $longitude
  * @property int|null $max_delivery_radius_m Raio máximo de entrega (metros); nulo = só a zona limita
  * @property string|null $phone E.164
+ * @property string|null $mpesa_number Número M-Pesa onde a loja recebe os produtos (E.164)
+ * @property string|null $mpesa_holder Nome na conta M-Pesa
  * @property string|null $logo_path
  * @property bool $is_published
  * @property bool $is_paused
  */
 #[Fillable([
     'partner_id', 'city_id', 'name', 'slug', 'description', 'address_line',
-    'latitude', 'longitude', 'max_delivery_radius_m', 'phone', 'logo_path', 'is_published', 'is_paused',
+    'latitude', 'longitude', 'max_delivery_radius_m', 'phone', 'mpesa_number', 'mpesa_holder', 'logo_path', 'is_published', 'is_paused',
 ])]
 class Store extends Model
 {

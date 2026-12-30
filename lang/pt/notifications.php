@@ -38,4 +38,16 @@ return [
         'title' => 'Novo pedido',
         'body' => 'Chegou o pedido :number. Aceite ou recuse.',
     ],
+    'store_payment_submitted' => [
+        'title' => 'Pagamento para confirmar',
+        'body' => 'O cliente do pedido :number enviou a referência do pagamento. Confirme que o recebeu.',
+    ],
+    'payment_confirmed' => [
+        'title' => 'Pagamento confirmado',
+        'body' => 'A loja confirmou o pagamento dos produtos do pedido :number. Já tem o comprovativo.',
+    ],
+    'payment_not_received' => [
+        'title' => 'Pagamento não encontrado',
+        'body' => 'A loja não encontrou o pagamento do pedido :number. Confirme a referência e envie de novo.',
+    ],
 ];

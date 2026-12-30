@@ -16,4 +16,7 @@ enum NotificationType: string
     case PaymentFailed = 'payment_failed';
     case OfferReceived = 'offer_received';
     case StoreNewOrder = 'store_new_order';
+    case StorePaymentSubmitted = 'store_payment_submitted';
+    case PaymentConfirmed = 'payment_confirmed';
+    case PaymentNotReceived = 'payment_not_received';
 }

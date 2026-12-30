@@ -7,6 +7,7 @@ use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Filament\Resources\ReadOnlyResource;
 use App\Filament\Support\Painel;
+use App\Filament\Support\PaymentSplit;
 use App\Models\Order;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -49,7 +50,12 @@ class OrderResource extends ReadOnlyResource
                 TextEntry::make('customer.name')->label('Cliente'),
                 $status('status', 'Estado do pedido', Painel::ORDER),
                 $status('payment_status', 'Pagamento', Painel::PAYMENT),
-                TextEntry::make('payment_method')->label('Método')->formatStateUsing(fn ($s) => $s instanceof BackedEnum ? $s->value : $s),
+                TextEntry::make('payment_method')->label('Método')->formatStateUsing(fn ($s) => match ($s instanceof BackedEnum ? $s->value : $s) {
+                    'direct' => 'Directo (loja + entregador)',
+                    'cash' => 'Numerário',
+                    'mpesa' => 'M-Pesa',
+                    default => (string) $s,
+                }),
                 TextEntry::make('placed_at')->label('Feito em')->dateTime('d/m/Y H:i'),
                 TextEntry::make('completed_at')->label('Entregue em')->dateTime('d/m/Y H:i')->placeholder('—'),
                 TextEntry::make('cancelled_at')->label('Cancelado em')->dateTime('d/m/Y H:i')->placeholder('—'),
@@ -62,6 +68,7 @@ class OrderResource extends ReadOnlyResource
                 TextEntry::make('store_amount_minor')->label('Para a loja')->formatStateUsing(fn ($s) => Painel::mt($s === null ? null : (int) $s)),
                 TextEntry::make('courier_amount_minor')->label('Para o entregador')->formatStateUsing(fn ($s) => Painel::mt($s === null ? null : (int) $s)),
             ]),
+            PaymentSplit::section(),
             Section::make('Entrega')->columns(2)->schema([
                 TextEntry::make('destination_neighborhood')->label('Bairro')->placeholder('—'),
                 TextEntry::make('destination_reference_point')->label('Ponto de referência')->placeholder('—'),

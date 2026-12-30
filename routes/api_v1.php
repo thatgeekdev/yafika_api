@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\Courier\EarningsController;
 use App\Http\Controllers\Api\V1\Courier\OfferController;
 use App\Http\Controllers\Api\V1\Courier\OnboardingController;
 use App\Http\Controllers\Api\V1\Courier\PresenceController;
+use App\Http\Controllers\Api\V1\DirectPaymentController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Me\AddressController;
 use App\Http\Controllers\Api\V1\Me\DeviceController;
@@ -97,6 +98,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
     Route::get('orders/{order}/delivery', [OrderDeliveryController::class, 'show'])->whereNumber('order')->name('orders.delivery');
     Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->whereNumber('order')->name('orders.payments.store');
+    Route::post('orders/{order}/payment-reference', [DirectPaymentController::class, 'reference'])->middleware('throttle:payments')->whereNumber('order')->name('orders.payment-reference');
+    Route::get('orders/{order}/receipts', [DirectPaymentController::class, 'receipts'])->whereNumber('order')->name('orders.receipts');
     Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
     Route::get('orders/{order}/rating', [OrderRatingController::class, 'show'])->whereNumber('order')->name('orders.rating.show');
     Route::post('orders/{order}/rating', [OrderRatingController::class, 'store'])->middleware('throttle:10,1')->whereNumber('order')->name('orders.rating.store');

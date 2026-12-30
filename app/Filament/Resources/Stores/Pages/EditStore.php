@@ -25,6 +25,8 @@ class EditStore extends EditRecord
             'city_id' => $store->city_id,
             'name' => $store->name,
             'phone' => $store->phone,
+            'mpesa_number' => $store->mpesa_number,
+            'mpesa_holder' => $store->mpesa_holder,
             'categories' => $store->categories()->pluck('categories.id')->all(),
             'description' => $store->description,
             'address_line' => $store->address_line,

@@ -39,6 +39,8 @@ class PaymentGatewayManager
     {
         return match ($method) {
             PaymentMethod::Cash => app(CashGateway::class),
+            // O pagamento directo não passa por fornecedor: a loja confirma o que recebeu.
+            PaymentMethod::Direct => null,
             PaymentMethod::Mpesa => match (config('payments.mpesa.driver')) {
                 'fake' => app(FakeGateway::class),
                 default => null,

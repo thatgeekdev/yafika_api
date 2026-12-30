@@ -13,6 +13,7 @@ use App\Http\Resources\OrderResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\DirectPayments\DirectPaymentService;
 use App\Services\Orders\OrderPlacementService;
 use App\Services\Orders\OrderTransitionService;
 use App\Services\Payments\PaymentGatewayManager;
@@ -39,13 +40,13 @@ class OrderController extends Controller
         $method = PaymentMethod::from($request->validated('payment_method'));
 
         // Um método sem fornecedor configurado está indisponível (o M-Pesa real ainda não foi escolhido).
-        if (! $gateways->supports($method)) {
+        if ($method !== PaymentMethod::Direct && ! $gateways->supports($method)) {
             throw new ApiException('payment_method_unavailable', 'Este método de pagamento ainda não está disponível.', 422);
         }
 
         $placed = $orders->place($user, $key, (string) $request->validated('quote_id'), $method, $request->validated('notes'));
 
-        $order = $placed->order->load(['store', 'items', 'history', 'latestPayment']);
+        $order = $placed->order->load(['store', 'items', 'history', 'latestPayment', 'paymentParts.receipt']);
         $data = (new OrderResource($order))->resolve($request);
 
         return $placed->replayed
@@ -93,7 +94,7 @@ class OrderController extends Controller
 
     public function show(Request $request, int $order): JsonResponse
     {
-        $found = $this->ownOrder($request, $order)->load(['store', 'items', 'history', 'latestPayment']);
+        $found = $this->ownOrder($request, $order)->load(['store', 'items', 'history', 'latestPayment', 'paymentParts.receipt']);
 
         return ApiResponse::success((new OrderResource($found))->resolve($request));
     }
@@ -101,16 +102,18 @@ class OrderController extends Controller
     /**
      * POST /orders/{id}/cancel — só antes de a loja aceitar (D-005), com motivo.
      */
-    public function cancel(CancelOrderRequest $request, int $order, OrderTransitionService $transitions): JsonResponse
+    public function cancel(CancelOrderRequest $request, int $order, OrderTransitionService $transitions, DirectPaymentService $direct): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
 
         $found = $this->ownOrder($request, $order);
 
+        $direct->assertCustomerCanCancel($found);
+
         $cancelled = $transitions->transition($found, OrderStatus::Cancelled, OrderActor::Customer, $user, $request->validated('reason'));
 
-        return ApiResponse::success((new OrderResource($cancelled->load(['store', 'items', 'history', 'latestPayment'])))->resolve($request));
+        return ApiResponse::success((new OrderResource($cancelled->load(['store', 'items', 'history', 'latestPayment', 'paymentParts.receipt'])))->resolve($request));
     }
 
     /**
