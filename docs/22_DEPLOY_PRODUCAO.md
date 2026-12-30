@@ -82,7 +82,7 @@ O parceiro entra em `/parceiro`, pode mudar a palavra-passe no seu perfil e defi
 3. **Marcar esgotado:** o botão na lista de produtos tira o produto da compra na app de imediato; "Voltar a disponível" repõe-no.
 4. Os funcionários criam e editam; só o dono apaga produtos.
 
-**Fotos.** O envio de fotos está desligado por omissão (`MEDIA_UPLOADS=false`), porque o disco local não é duradouro: a cada deploy as fotos perder-se-iam. Para o ligar, configura um bucket de objectos (que exige instalar o pacote `league/flysystem-aws-s3-v3`, com a tua autorização), aponta `MEDIA_DISK` para esse disco e põe `MEDIA_UPLOADS=true`. Sem fotos, a app mostra um espaço reservado.
+**Fotos.** As fotos (perfil dos clientes e entregadores, logótipos das lojas e fotos de produtos) ficam **na base de dados**, já reduzidas (máximo de 1024 px nos produtos, 512 px nos logótipos e nas fotos de perfil, em WebP e sem metadados). Não precisas de S3 nem de outro disco. Servem-se em `/media/{id}/{hash}`, com cache de um ano (a foto nova tem endereço novo). Aceita JPEG, PNG e WebP até 5 MB. O parceiro envia a foto do produto em Produtos e o logótipo em Dados da loja. **Depois do deploy:** `php artisan migrate` (cria `media_files` e `users.avatar_path`). `MEDIA_UPLOADS` deixou de existir; `MEDIA_DISK` só serve para fotos antigas. Um volume grande de fotos faz crescer a base de dados: cada foto ocupa cerca de 20 a 80 KB.
 
 ## 7. Despacho de entregas (`/admin` → Operação → Despacho)
 

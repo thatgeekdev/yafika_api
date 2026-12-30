@@ -5,6 +5,7 @@ use App\Models\CourierPresence;
 use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\Media\ImageStore;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Crypt;
 use Laravel\Sanctum\Sanctum;
@@ -64,4 +65,15 @@ it('does not show a waiting delivery any courier', function () {
     $this->delivery->forceFill(['status' => DeliveryStatus::Unassigned, 'courier_id' => null, 'assigned_at' => null])->save();
 
     $this->getJson("/api/v1/orders/{$this->order->id}/delivery")->assertOk()->assertJsonPath('data.courier', null)->assertJsonPath('data.status', 'unassigned');
+});
+
+it('shows the courier photo while the delivery is active and none when there is no photo', function () {
+    $this->getJson("/api/v1/orders/{$this->order->id}/delivery")->assertOk()->assertJsonPath('data.courier.avatar_url', null);
+
+    $ref = app(ImageStore::class)->store(imagePngBytes(200, 200), $this->courier, 512, true)->reference();
+    $this->courier->forceFill(['avatar_path' => $ref])->save();
+
+    $url = $this->getJson("/api/v1/orders/{$this->order->id}/delivery")->assertOk()->json('data.courier.avatar_url');
+
+    expect($url)->toContain('/media/');
 });

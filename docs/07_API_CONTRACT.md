@@ -29,6 +29,8 @@ Todas as rotas abaixo ficam sob `/api/v1`. O telefone aceita qualquer formato mo
 | POST | `/auth/logout-all` | Token | — | 204; revoga todos os dispositivos | 401 |
 | GET | `/me` | Token | — | 200 `UserResource` | 401; 403 `account_suspended` |
 | PATCH | `/me` | Token | `name?`, `email?` (vazio remove) | 200 `UserResource` | 422 email já usado |
+| POST | `/me/avatar` | Token | multipart `photo` (JPEG, PNG ou WebP, até 5 MB) | 200 `UserResource` com `avatar_url` | 422 `validation_failed` ou `invalid_image` |
+| DELETE | `/me/avatar` | Token | — | 200 `UserResource` com `avatar_url: null` | — |
 
 Regras:
 
@@ -352,3 +354,8 @@ Tipos: `order_accepted`, `order_rejected`, `order_ready`, `order_picked_up`, `or
 | `GET /stores`, `GET /stores/{id}` | Passam a incluir `rating_average` (uma casa decimal, `null` sem avaliações) e `rating_count`. |
 | `GET /admin/ratings?store_id=&with_comment=1` (`ratings.moderate`) | Lista para moderação. |
 | `POST /admin/ratings/{id}/hide-comment` | `{ "reason": string }`. Esconde o comentário; a nota continua a contar. Auditado. |
+
+
+## Fotos
+
+As fotos ficam na base de dados e servem-se em `GET /media/{id}/{hash}` (público, sem token, cache de um ano, `ETag`). O `avatar_url`, o `logo_url` e o `image_url` já vêm como endereço completo; a foto nova tem endereço novo, por isso a app pode guardá-la em cache sem se preocupar. A foto de perfil sai em quadrado de até 512 px. No acompanhamento da entrega, `courier.avatar_url` mostra a foto do entregador ao cliente.
