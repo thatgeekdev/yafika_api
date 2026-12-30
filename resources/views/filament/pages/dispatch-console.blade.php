@@ -2,76 +2,74 @@
     $board = $this->board;
     $s = $board['summary'];
     $tone = [
-        'ok' => ['ring' => 'ring-gray-200 dark:ring-white/10', 'bar' => 'bg-success-500', 'text' => 'text-gray-500', 'label' => 'No prazo'],
-        'warn' => ['ring' => 'ring-warning-500', 'bar' => 'bg-warning-500', 'text' => 'text-warning-600', 'label' => 'A ficar tarde'],
-        'late' => ['ring' => 'ring-danger-500', 'bar' => 'bg-danger-500', 'text' => 'text-danger-600', 'label' => 'Atrasada'],
+        'ok' => ['card' => '', 'text' => 'yf-muted', 'label' => 'No prazo'],
+        'warn' => ['card' => 'yf-card--warn', 'text' => 'yf-warn', 'label' => 'A ficar tarde'],
+        'late' => ['card' => 'yf-card--late', 'text' => 'yf-bad', 'label' => 'Atrasada'],
     ];
     $dot = ['store' => '#780E22', 'destination' => '#E9B44C', 'courier' => '#3FAE62', 'blocked' => '#9CA3AF'];
 @endphp
 
 <x-filament-panels::page>
-    <div wire:poll.10s class="space-y-8">
+    <div wire:poll.10s class="yf-stack">
         {{-- Resumo --}}
-        <div class="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <div class="yf-grid">
             @foreach ([
-                ['Por atribuir', $s['waiting'], $s['late'] > 0 ? $s['late'].' atrasadas' : 'Nenhuma atrasada', $s['late'] > 0 ? 'text-danger-600' : ($s['waiting'] > 0 ? 'text-warning-600' : 'text-success-600')],
-                ['Ofertas pendentes', $s['offered'], 'À espera de resposta', 'text-gray-500'],
-                ['Em curso', $s['active'], 'Já com entregador', 'text-gray-500'],
-                ['Entregadores livres', $s['free'], 'Online e sem entrega', $s['free'] === 0 && $s['waiting'] > 0 ? 'text-danger-600' : 'text-gray-500'],
-                ['Entregadores ocupados', $s['busy'], 'Com entrega ou oferta', 'text-gray-500'],
-            ] as [$label, $value, $hint, $color])
-                <div class="rounded-xl p-4 ring-1 ring-gray-200 dark:ring-white/10">
-                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ $label }}</p>
-                    <p class="mt-1 text-3xl font-bold tabular-nums">{{ $value }}</p>
-                    <p class="mt-1 text-xs {{ $color }}">{{ $hint }}</p>
+                ['Por atribuir', $s['waiting'], $s['late'] > 0 ? $s['late'].' atrasadas' : 'Nenhuma atrasada', $s['late'] > 0 ? 'bad' : ($s['waiting'] > 0 ? 'warn' : 'ok')],
+                ['Ofertas pendentes', $s['offered'], 'À espera de resposta', ''],
+                ['Em curso', $s['active'], 'Já com entregador', ''],
+                ['Entregadores livres', $s['free'], 'Online e sem entrega', $s['free'] === 0 && $s['waiting'] > 0 ? 'bad' : ''],
+                ['Entregadores ocupados', $s['busy'], 'Com entrega ou oferta', ''],
+            ] as [$label, $value, $hint, $mood])
+                <div class="yf-tile {{ $mood !== '' ? 'yf-tile--'.$mood : '' }}">
+                    <div class="yf-tile__label">{{ $label }}</div>
+                    <div class="yf-tile__value">{{ $value }}</div>
+                    <div class="yf-tile__hint">{{ $hint }}</div>
                 </div>
             @endforeach
         </div>
 
         {{-- Por atribuir --}}
-        <section class="space-y-3">
-            <h2 class="text-base font-semibold">Por atribuir ({{ count($board['waiting']) }})</h2>
+        <section class="yf-section">
+            <h2 class="yf-heading">Por atribuir ({{ count($board['waiting']) }})</h2>
 
             @forelse ($board['waiting'] as $row)
                 @php($t = $tone[$row['urgency']])
-                <div class="overflow-hidden rounded-xl ring-1 {{ $t['ring'] }}" wire:key="w-{{ $row['id'] }}">
-                    <div class="h-1.5 {{ $t['bar'] }}"></div>
-                    <div class="grid gap-4 p-4 lg:grid-cols-[1fr_260px]">
-                        <div class="space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <p class="font-semibold">Pedido {{ $row['number'] }} · {{ $row['store'] }}</p>
-                                <p class="text-sm font-semibold {{ $t['text'] }}">{{ $t['label'] }} · à espera há {{ $row['waiting'] }}</p>
-                            </div>
+                <div class="yf-card {{ $t['card'] }}" wire:key="w-{{ $row['id'] }}">
+                    <div class="yf-card__bar"></div>
+                    <div class="yf-card__body">
+                        <div class="yf-card__head">
+                            <span class="yf-strong">Pedido {{ $row['number'] }} · {{ $row['store'] }}</span>
+                            <span class="yf-strong {{ $t['text'] }}">{{ $t['label'] }} · à espera há {{ $row['waiting'] }}</span>
+                        </div>
 
-                            <div class="flex flex-wrap gap-2 text-xs">
-                                <span class="rounded-full px-2 py-1 {{ $row['ready'] ? 'bg-success-50 text-success-700 dark:bg-success-500/10' : 'bg-gray-100 text-gray-600 dark:bg-white/5' }}">{{ $row['order_status'] }}</span>
-                                <span class="rounded-full px-2 py-1 {{ $row['is_cash'] ? 'bg-warning-50 text-warning-700 dark:bg-warning-500/10' : 'bg-gray-100 text-gray-600 dark:bg-white/5' }}">{{ $row['payment'] }}@if ($row['is_cash']) · cobrar {{ $row['total'] }}@endif</span>
-                                <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-600 dark:bg-white/5">{{ $row['distance_km'] }} km</span>
-                                <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-600 dark:bg-white/5">Ganho do entregador {{ $row['courier_fee'] }}</span>
-                            </div>
+                        <div class="yf-split">
+                            <div class="yf-section">
+                                <div class="yf-badges">
+                                    <span class="yf-badge {{ $row['ready'] ? 'yf-badge--ok' : '' }}">{{ $row['order_status'] }}</span>
+                                    <span class="yf-badge {{ $row['is_cash'] ? 'yf-badge--warn' : '' }}">{{ $row['payment'] }}@if ($row['is_cash']) · cobrar {{ $row['total'] }}@endif</span>
+                                    <span class="yf-badge">{{ $row['distance_km'] }} km</span>
+                                    <span class="yf-badge">Ganho do entregador {{ $row['courier_fee'] }}</span>
+                                </div>
 
-                            <p class="text-sm text-gray-600 dark:text-gray-300">
-                                <span class="font-medium">Levantar:</span> {{ $row['store_address'] }}<br>
-                                <span class="font-medium">Entregar:</span> {{ $row['neighborhood'] }} ({{ $row['reference'] }})
-                            </p>
+                                <dl class="yf-facts">
+                                    <dt>Levantar</dt><dd>{{ $row['store_address'] }}</dd>
+                                    <dt>Entregar</dt><dd>{{ $row['neighborhood'] }} ({{ $row['reference'] }})</dd>
+                                </dl>
 
-                            @if (count($row['options']) === 0)
-                                <p class="rounded-lg bg-warning-50 p-3 text-sm text-warning-700 dark:bg-warning-500/10">Nenhum entregador livre e online neste momento.</p>
-                            @else
-                                <div class="space-y-2">
-                                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Mais próximos da loja</p>
-                                    <div class="grid gap-2 sm:grid-cols-2">
+                                @if (count($row['options']) === 0)
+                                    <div class="yf-empty yf-warn">Nenhum entregador livre e online neste momento.</div>
+                                @else
+                                    <div class="yf-tile__label">Mais próximos da loja</div>
+                                    <div class="yf-options">
                                         @foreach (array_slice($row['options'], 0, 4) as $i => $o)
-                                            <div class="flex items-center justify-between gap-2 rounded-lg p-2 ring-1 ring-gray-200 dark:ring-white/10" wire:key="o-{{ $row['id'] }}-{{ $o['id'] }}">
-                                                <div class="min-w-0 text-sm">
-                                                    <p class="truncate font-medium">{{ $i === 0 && ! $o['blocked'] ? '★ ' : '' }}{{ $o['name'] }}</p>
-                                                    <p class="text-xs text-gray-500">
-                                                        {{ $o['km'] !== null ? $o['km'].' km' : 'sem posição' }} · ★ {{ $o['rating'] }} · {{ $o['deliveries_today'] }} hoje
-                                                    </p>
+                                            <div class="yf-option {{ $o['blocked'] ? 'yf-option--blocked' : '' }}" wire:key="o-{{ $row['id'] }}-{{ $o['id'] }}">
+                                                <div>
+                                                    <div class="yf-option__name">{{ $i === 0 && ! $o['blocked'] ? '★ ' : '' }}{{ $o['name'] }}</div>
+                                                    <div class="yf-option__meta">{{ $o['km'] !== null ? $o['km'].' km' : 'sem posição' }} · ★ {{ $o['rating'] }} · {{ $o['deliveries_today'] }} hoje</div>
                                                     @if ($o['blocked'])
-                                                        <p class="text-xs font-medium text-danger-600">Limite de numerário atingido ({{ $o['cash_held'] }})</p>
+                                                        <div class="yf-option__meta yf-bad yf-strong">Limite de numerário atingido ({{ $o['cash_held'] }})</div>
                                                     @elseif ($o['near_limit'] && $row['is_cash'])
-                                                        <p class="text-xs font-medium text-warning-600">Perto do limite ({{ $o['cash_held'] }})</p>
+                                                        <div class="yf-option__meta yf-warn yf-strong">Perto do limite ({{ $o['cash_held'] }})</div>
                                                     @endif
                                                 </div>
                                                 <x-filament::button size="xs" :disabled="$o['blocked']" wire:click="offerTo({{ $row['id'] }}, {{ $o['id'] }})">Oferecer</x-filament::button>
@@ -80,8 +78,8 @@
                                     </div>
 
                                     @if (count($row['options']) > 4)
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <select wire:model="choice.{{ $row['id'] }}" class="fi-select-input rounded-lg border-gray-300 text-sm dark:bg-gray-900 dark:border-white/10">
+                                        <div class="yf-badges">
+                                            <select wire:model="choice.{{ $row['id'] }}" class="fi-select-input" style="padding:.35rem .6rem;border:1px solid var(--yf-border);border-radius:.5rem;background:transparent;color:inherit">
                                                 <option value="">Outro entregador…</option>
                                                 @foreach (array_slice($row['options'], 4) as $option)
                                                     <option value="{{ $option['id'] }}">{{ $option['label'] }}</option>
@@ -90,91 +88,128 @@
                                             <x-filament::button size="sm" color="gray" wire:click="offer({{ $row['id'] }})">Oferecer entrega</x-filament::button>
                                         </div>
                                     @endif
-                                </div>
-                            @endif
-                        </div>
+                                @endif
+                            </div>
 
-                        {{-- Mapa simples --}}
-                        <div>
-                            @if ($row['map'])
-                                <svg viewBox="0 0 100 100" class="w-full rounded-lg bg-gray-50 ring-1 ring-gray-200 dark:bg-white/5 dark:ring-white/10" role="img" aria-label="Posições relativas da loja, do cliente e dos entregadores">
-                                    @php($p = $row['map']['points'])
-                                    <line x1="{{ $p[0]['x'] }}" y1="{{ $p[0]['y'] }}" x2="{{ $p[1]['x'] }}" y2="{{ $p[1]['y'] }}" stroke="#9CA3AF" stroke-width="0.8" stroke-dasharray="2 2" />
-                                    @foreach ($p as $point)
-                                        @if ($point['type'] === 'store')
-                                            <rect x="{{ $point['x'] - 3.5 }}" y="{{ $point['y'] - 3.5 }}" width="7" height="7" rx="1.5" fill="{{ $dot['store'] }}" />
-                                        @elseif ($point['type'] === 'destination')
-                                            <polygon points="{{ $point['x'] }},{{ $point['y'] - 4.5 }} {{ $point['x'] + 4 }},{{ $point['y'] + 3 }} {{ $point['x'] - 4 }},{{ $point['y'] + 3 }}" fill="{{ $dot['destination'] }}" />
-                                        @else
-                                            <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="4" fill="{{ $dot[$point['type']] }}" />
-                                            <text x="{{ $point['x'] }}" y="{{ $point['y'] + 1.4 }}" text-anchor="middle" font-size="4" font-weight="700" fill="#fff">{{ $point['label'] }}</text>
-                                        @endif
-                                    @endforeach
-                                </svg>
-                                <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
-                                    <span><span class="inline-block h-2 w-2 rounded-sm" style="background:{{ $dot['store'] }}"></span> Loja</span>
-                                    <span><span class="inline-block h-2 w-2" style="background:{{ $dot['destination'] }}"></span> Cliente</span>
-                                    <span><span class="inline-block h-2 w-2 rounded-full" style="background:{{ $dot['courier'] }}"></span> Entregador</span>
-                                </div>
-                                <p class="text-xs text-gray-400">Esquema sem mapa de ruas · largura ≈ {{ $row['map']['scale_km'] }} km</p>
-                            @else
-                                <p class="rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-white/5">Sem coordenadas da loja: o esquema não pode ser desenhado.</p>
-                            @endif
+                            {{-- Esquema simples --}}
+                            <div>
+                                @if ($row['map'])
+                                    <svg viewBox="0 0 100 100" class="yf-map" role="img" aria-label="Posições relativas da loja, do cliente e dos entregadores">
+                                        @php($p = $row['map']['points'])
+                                        <line x1="{{ $p[0]['x'] }}" y1="{{ $p[0]['y'] }}" x2="{{ $p[1]['x'] }}" y2="{{ $p[1]['y'] }}" stroke="#9CA3AF" stroke-width="0.8" stroke-dasharray="2 2" />
+                                        @foreach ($p as $point)
+                                            @if ($point['type'] === 'store')
+                                                <rect x="{{ $point['x'] - 3.5 }}" y="{{ $point['y'] - 3.5 }}" width="7" height="7" rx="1.5" fill="{{ $dot['store'] }}" />
+                                            @elseif ($point['type'] === 'destination')
+                                                <polygon points="{{ $point['x'] }},{{ $point['y'] - 4.5 }} {{ $point['x'] + 4 }},{{ $point['y'] + 3 }} {{ $point['x'] - 4 }},{{ $point['y'] + 3 }}" fill="{{ $dot['destination'] }}" />
+                                            @else
+                                                <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="4" fill="{{ $dot[$point['type']] }}" />
+                                                <text x="{{ $point['x'] }}" y="{{ $point['y'] + 1.4 }}" text-anchor="middle" font-size="4" font-weight="700" fill="#fff">{{ $point['label'] }}</text>
+                                            @endif
+                                        @endforeach
+                                    </svg>
+                                    <div class="yf-legend">
+                                        <span><i class="yf-dot" style="background:{{ $dot['store'] }};border-radius:2px"></i>Loja</span>
+                                        <span><i class="yf-dot" style="background:{{ $dot['destination'] }};border-radius:2px"></i>Cliente</span>
+                                        <span><i class="yf-dot" style="background:{{ $dot['courier'] }}"></i>Entregador</span>
+                                    </div>
+                                    <div class="yf-legend">Esquema sem mapa de ruas · largura ≈ {{ $row['map']['scale_km'] }} km</div>
+                                @else
+                                    <div class="yf-empty">Sem coordenadas da loja: o esquema não pode ser desenhado.</div>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>
             @empty
-                <p class="rounded-xl p-4 text-sm text-gray-500 ring-1 ring-gray-200 dark:ring-white/10">Não há entregas por atribuir. 👌</p>
+                <div class="yf-empty">Não há entregas por atribuir.</div>
             @endforelse
         </section>
 
         {{-- Ofertas --}}
-        <section class="space-y-3">
-            <h2 class="text-base font-semibold">Oferta enviada, à espera de resposta ({{ count($board['offered']) }})</h2>
+        <section class="yf-section">
+            <h2 class="yf-heading">Oferta enviada, à espera de resposta ({{ count($board['offered']) }})</h2>
 
-            @forelse ($board['offered'] as $row)
-                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl p-4 text-sm ring-1 ring-gray-200 dark:ring-white/10" wire:key="of-{{ $row['id'] }}">
-                    <span>Pedido {{ $row['number'] }} · {{ $row['store'] }} → {{ $row['neighborhood'] }}</span>
-                    <span>oferecida a <strong>{{ $row['courier'] }}</strong>@if ($row['expires']) · expira às {{ $row['expires'] }} ({{ $row['seconds_left'] }} s)@endif</span>
+            @if (count($board['offered']) === 0)
+                <div class="yf-empty">Nenhuma oferta pendente.</div>
+            @else
+                <div class="yf-table-wrap">
+                    <table class="yf-table">
+                        <thead><tr><th>Pedido</th><th>Loja</th><th>Bairro</th><th>Oferecida a</th><th class="num">Expira</th></tr></thead>
+                        <tbody>
+                            @foreach ($board['offered'] as $row)
+                                <tr wire:key="of-{{ $row['id'] }}">
+                                    <td class="yf-strong">{{ $row['number'] }}</td>
+                                    <td>{{ $row['store'] }}</td>
+                                    <td>{{ $row['neighborhood'] }}</td>
+                                    <td>{{ $row['courier'] }}</td>
+                                    <td class="num">@if ($row['expires']){{ $row['expires'] }} ({{ $row['seconds_left'] }} s)@else — @endif</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
-            @empty
-                <p class="text-sm text-gray-500">Nenhuma oferta pendente.</p>
-            @endforelse
+            @endif
         </section>
 
         {{-- Em curso --}}
-        <section class="space-y-3">
-            <h2 class="text-base font-semibold">Em curso ({{ count($board['active']) }})</h2>
+        <section class="yf-section">
+            <h2 class="yf-heading">Em curso ({{ count($board['active']) }})</h2>
 
-            @forelse ($board['active'] as $row)
-                <div class="space-y-2 rounded-xl p-4 text-sm ring-1 ring-gray-200 dark:ring-white/10" wire:key="a-{{ $row['id'] }}">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="font-medium">Pedido {{ $row['number'] }} · {{ $row['store'] }} → {{ $row['neighborhood'] }}</span>
-                        <span><strong>{{ $row['courier'] }}</strong> · {{ $row['payment'] }} · há {{ $row['since'] }}</span>
-                    </div>
-                    <div class="flex items-center gap-1">
-                        @for ($i = 1; $i <= $row['steps']; $i++)
-                            <div class="h-1.5 flex-1 rounded-full {{ $i <= $row['step'] ? 'bg-success-500' : 'bg-gray-200 dark:bg-white/10' }}"></div>
-                        @endfor
-                    </div>
-                    <p class="text-xs text-gray-500">{{ $row['stage'] }}</p>
+            @if (count($board['active']) === 0)
+                <div class="yf-empty">Nenhuma entrega em curso.</div>
+            @else
+                <div class="yf-table-wrap">
+                    <table class="yf-table">
+                        <thead><tr><th>Pedido</th><th>Loja → bairro</th><th>Entregador</th><th>Pagamento</th><th class="num">Há</th><th style="min-width:180px">Fase</th></tr></thead>
+                        <tbody>
+                            @foreach ($board['active'] as $row)
+                                <tr wire:key="a-{{ $row['id'] }}">
+                                    <td class="yf-strong">{{ $row['number'] }}</td>
+                                    <td>{{ $row['store'] }} → {{ $row['neighborhood'] }}</td>
+                                    <td>{{ $row['courier'] }}</td>
+                                    <td>{{ $row['payment'] }}</td>
+                                    <td class="num">{{ $row['since'] }}</td>
+                                    <td>
+                                        <div class="yf-steps">
+                                            @for ($i = 1; $i <= $row['steps']; $i++)
+                                                <i class="{{ $i <= $row['step'] ? 'on' : '' }}"></i>
+                                            @endfor
+                                        </div>
+                                        <div class="yf-sub" style="margin-top:.3rem">{{ $row['stage'] }}</div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
-            @empty
-                <p class="text-sm text-gray-500">Nenhuma entrega em curso.</p>
-            @endforelse
+            @endif
         </section>
 
         {{-- Entregadores livres --}}
-        <section class="space-y-3">
-            <h2 class="text-base font-semibold">Entregadores livres e online ({{ count($board['couriers']) }})</h2>
+        <section class="yf-section">
+            <h2 class="yf-heading">Entregadores livres e online ({{ count($board['couriers']) }})</h2>
 
-            @forelse ($board['couriers'] as $courier)
-                <p class="text-sm" wire:key="c-{{ $courier['id'] }}">
-                    <strong>{{ $courier['name'] }}</strong> · ★ {{ $courier['rating'] }} · {{ $courier['deliveries_today'] }} hoje · numerário {{ $courier['cash_held'] }}@if ($courier['near_limit']) <span class="text-warning-600">(perto do limite)</span>@endif · posição vista {{ $courier['seen'] }}
-                </p>
-            @empty
-                <p class="text-sm text-gray-500">Ninguém livre de momento.</p>
-            @endforelse
+            @if (count($board['couriers']) === 0)
+                <div class="yf-empty">Ninguém livre de momento.</div>
+            @else
+                <div class="yf-table-wrap">
+                    <table class="yf-table">
+                        <thead><tr><th>Entregador</th><th class="num">Avaliação</th><th class="num">Entregas hoje</th><th class="num">Numerário em mãos</th><th>Posição vista</th></tr></thead>
+                        <tbody>
+                            @foreach ($board['couriers'] as $courier)
+                                <tr wire:key="c-{{ $courier['id'] }}">
+                                    <td class="yf-strong">{{ $courier['name'] }}</td>
+                                    <td class="num">★ {{ $courier['rating'] }}</td>
+                                    <td class="num">{{ $courier['deliveries_today'] }}</td>
+                                    <td class="num">{{ $courier['cash_held'] }}@if ($courier['near_limit']) <span class="yf-badge yf-badge--warn">perto do limite</span>@endif</td>
+                                    <td>{{ $courier['seen'] }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
         </section>
     </div>
 </x-filament-panels::page>

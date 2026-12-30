@@ -42,10 +42,10 @@ class ReceiptResource extends ReadOnlyResource
             ->columns([
                 TextColumn::make('number')->label('Número')->searchable()->sortable(),
                 TextColumn::make('order_number')->label('Pedido')->searchable(),
-                TextColumn::make('kind')->label('Parte')->badge()->formatStateUsing(fn ($s) => $s === 'products' ? 'Produtos (loja)' : 'Entrega (entregador)'),
+                TextColumn::make('kind')->label('Parte')->badge()->formatStateUsing(fn ($state) => $state === 'products' ? 'Produtos (loja)' : 'Entrega (entregador)'),
                 TextColumn::make('payer_name')->label('Cliente')->searchable(),
                 TextColumn::make('payee_name')->label('Recebido por')->searchable(),
-                TextColumn::make('amount_minor')->label('Valor')->formatStateUsing(fn ($s) => Painel::mt((int) $s)),
+                TextColumn::make('amount_minor')->label('Valor')->alignEnd()->weight('bold')->formatStateUsing(fn ($state) => Painel::mt((int) $state)),
                 TextColumn::make('reference')->label('Referência')->searchable()->placeholder('—'),
                 TextColumn::make('issued_at')->label('Emitido em')->dateTime('d/m/Y H:i')->sortable(),
             ])

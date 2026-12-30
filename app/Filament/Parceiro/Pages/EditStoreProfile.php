@@ -40,7 +40,14 @@ class EditStoreProfile extends EditTenantProfile
             ]),
             Section::make('Loja')->columns(2)->schema([
                 TextInput::make('name')->label('Nome')->disabled()->dehydrated(false),
-                TextInput::make('phone')->label('Telefone')->tel()->maxLength(20),
+                TextInput::make('phone')->label('Telefone')->tel()->maxLength(20)
+                    ->rules([
+                        fn (): \Closure => function (string $attribute, mixed $value, \Closure $fail): void {
+                            if (filled($value) && PhoneNumber::normalize((string) $value) === null) {
+                                $fail('Indique um número de Moçambique válido.');
+                            }
+                        },
+                    ]),
                 TextInput::make('mpesa_number')->label('Número M-Pesa para receber')->tel()->maxLength(20)
                     ->helperText('Os clientes pagam os produtos a este número.')
                     ->rules([
@@ -64,6 +71,7 @@ class EditStoreProfile extends EditTenantProfile
         $before = $record->only($keys);
         $oldLogo = $record instanceof Store ? $record->logo_path : null;
 
+        $data['phone'] = filled($data['phone'] ?? null) ? PhoneNumber::normalize((string) $data['phone']) : null;
         $data['mpesa_number'] = filled($data['mpesa_number'] ?? null) ? PhoneNumber::normalize((string) $data['mpesa_number']) : null;
         $data['mpesa_holder'] = filled($data['mpesa_holder'] ?? null) ? trim((string) $data['mpesa_holder']) : null;
 

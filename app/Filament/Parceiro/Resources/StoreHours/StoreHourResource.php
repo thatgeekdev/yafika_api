@@ -36,8 +36,10 @@ class StoreHourResource extends Resource
     {
         return $schema->components([
             Select::make('day_of_week')->label('Dia')->options(self::DAYS)->required(),
-            TimePicker::make('opens_at')->label('Abre às')->seconds(false)->required(),
-            TimePicker::make('closes_at')->label('Fecha às')->seconds(false)->required()
+            // timezone(UTC): o horário é a hora local da loja e grava-se tal como escrito; sem isto o Filament
+            // convertia de Maputo para UTC e a loja abria 2 horas mais cedo do que o dono escreveu.
+            TimePicker::make('opens_at')->label('Abre às')->seconds(false)->timezone('UTC')->required(),
+            TimePicker::make('closes_at')->label('Fecha às')->seconds(false)->timezone('UTC')->required()
                 ->helperText('Se for igual ou anterior à abertura, a loja fecha no dia seguinte.'),
         ]);
     }
@@ -47,8 +49,8 @@ class StoreHourResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('day_of_week')->label('Dia')->formatStateUsing(fn ($state) => self::DAYS[(int) $state] ?? '')->sortable(),
-                TextColumn::make('opens_at')->label('Abre')->formatStateUsing(fn ($s) => substr((string) $s, 0, 5)),
-                TextColumn::make('closes_at')->label('Fecha')->formatStateUsing(fn ($s) => substr((string) $s, 0, 5)),
+                TextColumn::make('opens_at')->label('Abre')->formatStateUsing(fn ($state) => substr((string) $state, 0, 5)),
+                TextColumn::make('closes_at')->label('Fecha')->formatStateUsing(fn ($state) => substr((string) $state, 0, 5)),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()])
             ->defaultSort('day_of_week');

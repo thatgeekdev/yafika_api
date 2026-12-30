@@ -46,12 +46,15 @@ class PartnerOverview extends Dashboard
         return [
             MetricStats::make(['scope' => $scope, 'group' => 'kpis']),
             MetricStats::make(['scope' => $scope, 'group' => 'money']),
+            RankingTable::make(['scope' => $scope, 'ranking' => 'indicators']),
+            RankingTable::make(['scope' => $scope, 'ranking' => 'money']),
             MetricChart::make(['scope' => $scope, 'metric' => 'orders']),
             MetricChart::make(['scope' => $scope, 'metric' => 'sales']),
             MetricChart::make(['scope' => $scope, 'metric' => 'stores']),
             MetricChart::make(['scope' => $scope, 'metric' => 'hours']),
             RankingTable::make(['scope' => $scope, 'ranking' => 'comparison']),
             RankingTable::make(['scope' => $scope, 'ranking' => 'products']),
+            RankingTable::make(['scope' => $scope, 'ranking' => 'daily']),
         ];
     }
 }

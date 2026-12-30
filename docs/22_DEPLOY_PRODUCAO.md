@@ -153,6 +153,16 @@ Três páginas iniciais, todas com o mesmo filtro de **período** (Hoje, 7 dias,
 
 Leituras úteis: *tempo de preparação* vai da aceitação a "pronto"; *tempo até à entrega* vai do pedido à entrega; *cliente novo* é quem fez o primeiro pedido no período; *cancelados e recusados* é a parte dos pedidos já fechados que não chegou a ser entregue. Sem migrações novas e sem pacotes novos.
 
+### 8.3 Revisão dos painéis: valores, tabelas e horários
+
+- **Totais a 0,00 MT:** as listas e vistas de pedidos, pagamentos, comprovativos, liquidações e reclamações mostravam zero porque o Filament só entrega o valor a funções cujo parâmetro se chama `$state`. Corrigido em todos os painéis; um teste percorre `app/Filament` e falha se voltar a aparecer um parâmetro com outro nome.
+- **Pedidos:** a lista tem número, loja, cliente, estado, **pagamento** (loja: à espera, por confirmar, confirmado, não encontrado), **produtos (para a loja)**, **entrega (para o entregador)** e **total**. A vista separa o que o cliente paga à loja (M-Pesa) e ao entregador (numerário), a tabela de pagamentos com comprovativos, os itens e a repartição (comissão, parte da loja, do entregador e da Yafika). O operador não vê a comissão nem a parte da Yafika; o funcionário da loja só vê os produtos.
+- **Liquidações:** a vista mostra uma tabela por conta (pedidos, vendas, comissão, bruto, numerário descontado e a pagar) com totais.
+- **Dashboards:** novas tabelas *Indicadores do período* (período, anterior e variação), *Dinheiro por forma de pagamento* (produtos para as lojas, entregas para os entregadores, comissão e parte da Yafika na entrega) e *Movimento por dia*. O dono da loja vê comissão e o que fica consigo; o funcionário só os produtos.
+- **Estilos:** os painéis não têm tema compilado, por isso as páginas próprias (despacho, comissões, dashboards) usam o ficheiro `resources/views/filament/partials/yafika-styles.blade.php`, carregado no `<head>` dos dois painéis. Não há passo de build.
+- **Horário da loja:** o campo de hora convertia de Maputo para UTC ao gravar, e a loja abria 2 horas antes do que o dono escrevia. Passa a gravar a hora tal como escrita. Criar um horário no painel da loja também falhava por falta da loja; corrigido. **Horários gravados antes desta correcção por este ecrã ficaram 2 horas adiantados: o dono deve abrir *Horário* e confirmar as horas.**
+- **Telefone da loja:** no perfil da loja é validado e guardado em formato +258, em vez de rebentar na base de dados.
+
 ## 9. O que ainda não está pronto para produção
 
 - **Pagamentos electrónicos (M-Pesa):** o fornecedor ainda não foi escolhido. Com `PAYMENTS_MPESA_DRIVER` vazio, os métodos electrónicos ficam indisponíveis. Não uses `fake` em produção.
