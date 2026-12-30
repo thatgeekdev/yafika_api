@@ -13,7 +13,19 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Yafika'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Application Version
+    |--------------------------------------------------------------------------
+    |
+    | Reported by /api/v1/health so the apps and monitoring can tell which
+    | release is running. Set by the deploy pipeline in production.
+    |
+    */
+
+    'version' => env('APP_VERSION', '0.1.0-dev'),
 
     /*
     |--------------------------------------------------------------------------
@@ -69,6 +81,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Display Timezone
+    |--------------------------------------------------------------------------
+    |
+    | Instants are always stored and processed in UTC. This timezone is used
+    | only when presenting dates to people and when evaluating local rules
+    | such as store opening hours (Beira, Mozambique).
+    |
+    */
+
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Africa/Maputo'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |
@@ -78,11 +103,11 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'pt'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
-    'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+    'faker_locale' => env('APP_FAKER_LOCALE', 'pt_PT'),
 
     /*
     |--------------------------------------------------------------------------
@@ -122,5 +147,21 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+
+    /*
+    | Palavra-passe das contas de demonstração (DemoOperationsSeeder, só local/staging).
+    */
+
+    'demo_password' => env('DEMO_PASSWORD', 'Teste12345'),
+
+    /*
+    | Páginas legais públicas (/privacidade, /termos, /eliminar-conta).
+    | SUPPORT_EMAIL aparece nas páginas como contacto; se estiver vazio, a linha não aparece.
+    */
+
+    'company_name' => env('COMPANY_NAME', 'Yafika Delivery Market'),
+    'support_email' => env('SUPPORT_EMAIL'),
+    'support_phone' => env('SUPPORT_PHONE'),
+    'legal_updated_at' => '21 de dezembro de 2026',
 
 ];

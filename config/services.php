@@ -14,6 +14,21 @@ return [
     |
     */
 
+    // SMS_DRIVER=esms. Chaves esms_live_ enviam de verdade; esms_test_ não enviam nem cobram.
+    'esms' => [
+        'key' => env('ESMS_API_KEY'),
+        'base_url' => env('ESMS_BASE_URL', 'https://sms.esmsafrica.io'),
+        'sender_id' => env('ESMS_SENDER_ID'),
+    ],
+
+    // SMS_DRIVER=mozesms. Chave e segredo no painel da MozeSMS; nunca no repositório.
+    'mozesms' => [
+        'key' => env('MOZESMS_API_KEY'),
+        'secret' => env('MOZESMS_API_SECRET'),
+        'base_url' => env('MOZESMS_BASE_URL', 'https://api.mozesms.com'),
+        'sender_id' => env('MOZESMS_SENDER_ID'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

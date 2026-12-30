@@ -16,6 +16,25 @@ return [
     'default' => env('FILESYSTEM_DISK', 'local'),
 
     /*
+    | As fotos novas (perfil, logótipos, produtos) ficam na base de dados e servem-se por /media.
+    | Este disco só serve para caminhos de fotos antigas, guardadas num disco antes dessa mudança.
+    */
+    'media_disk' => env('MEDIA_DISK', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Disco de documentos privados
+    |--------------------------------------------------------------------------
+    |
+    | Documentos de identificação e fotos de rosto dos entregadores. Nunca são
+    | públicos e os caminhos nunca saem pela API. Em produção pode apontar para
+    | um disco S3 privado através de DOCUMENTS_DISK.
+    |
+    */
+
+    'documents_disk' => env('DOCUMENTS_DISK', 'documents'),
+
+    /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
@@ -29,6 +48,14 @@ return [
     */
 
     'disks' => [
+
+        'documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/documents'),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
 
         'local' => [
             'driver' => 'local',
