@@ -119,7 +119,18 @@ O cliente escolhe **Pagar à loja (M-Pesa) e a entrega em numerário**. São doi
 
 Os endereços de comprovativo são temporários (expiram) e assinados: abre-se sempre a partir do painel ou da app.
 
-**Comissões.** Neste modo o dinheiro não passa pela Yafika, por isso estes pedidos ficam **fora das liquidações** semanais (nada se paga à loja nem ao entregador). A comissão fica registada no razão e no pedido, mas a **cobrança da comissão à loja e ao entregador é feita fora do sistema**, a partir dos pedidos concluídos. Um relatório de comissões a receber é o próximo passo.
+**Comissões.** Neste modo o dinheiro não passa pela Yafika, por isso estes pedidos ficam **fora das liquidações** semanais (nada se paga à loja nem ao entregador). A comissão fica registada no pedido e a Yafika cobra-a à loja: ver a secção seguinte.
+
+### 8.1. Comissões a receber das lojas
+
+Nos pedidos de pagamento directo a loja fica com o dinheiro todo dos produtos, por isso **deve a comissão à Yafika**. Só geram comissão os pedidos directos **concluídos** e não anulados no razão (recusados e cancelados não devem nada). A comissão é a que ficou gravada em cada pedido; mudar a percentagem do parceiro depois não altera pedidos antigos.
+
+- `/admin` → Dinheiro → **Comissões a receber** (só administrador): por loja, os pedidos, as vendas de produtos, a comissão devida, o recebido e o **saldo em aberto**. O filtro de período (datas de Maputo) muda o devido e o recebido; o saldo em aberto é sempre o de sempre. Exporta para CSV (abre no Excel).
+- **Registar recebimento:** quando a loja paga a comissão (M-Pesa, transferência ou numerário), regista-se o valor, a data e a referência. Não deixa passar do saldo em aberto nem repetir a mesma referência na mesma loja. Pode ser pago em partes.
+- **Estornar recebimento:** só para registos feitos por engano. Cria um estorno novo que aponta para o original; nada se edita nem se apaga (a base de dados recusa).
+- `/parceiro` → **Comissões** (só o dono da loja, só leitura): o que deve, o que já pagou e os pedidos que geraram a comissão.
+
+**Depois de fazer deploy:** `php artisan migrate` (cria a tabela `commission_payments`). Não há valores comerciais novos: usa as comissões já definidas por parceiro. Os recebimentos não passam pelo razão dos pedidos; têm a sua tabela e ficam no registo de auditoria.
 
 ## 9. O que ainda não está pronto para produção
 

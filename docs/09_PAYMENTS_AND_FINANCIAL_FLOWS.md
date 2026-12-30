@@ -84,6 +84,10 @@ Definir quem pode cancelar e em que fases: antes de pagamento, após pagamento, 
 
 Definir periodicidade, valores mínimos, retenções, custos, conta/carteira de destino, aprovação, tratamento de falhas, comprovativos, reconciliação e suporte. Para o entregador foi mencionada remuneração após conclusão da entrega, mas não se deve assumir que transferência é instantânea nem automatizada.
 
+### 8.1. Comissões a receber (pagamento directo) — implementado
+
+No pagamento directo a loja recebe o valor dos produtos do cliente. A Yafika cobra-lhe a comissão gravada em cada pedido concluído (e não anulado). O saldo de cada loja é a comissão devida menos os recebimentos registados (`commission_payments`, só de acrescentar, com estornos). Os pedidos directos continuam fora das liquidações semanais. Ver `22_DEPLOY_PRODUCAO.md`, secção 8.1.
+
 ## 9. Ledger e reconciliação — proposta
 
 Para evitar que um campo `balance` seja a única verdade, avaliar um ledger de lançamentos imutáveis com referência à origem, moeda, montante, tipo de movimento, actor e estado. Uma liquidação pode agrupar vários movimentos. Alterações correctivas devem ser feitas por movimentos compensatórios, mantendo a trilha original.
